@@ -10,9 +10,6 @@ You may use sawIntuitiveResearchKit under either the [MIT License](LICENSE) or t
 [CISST Software License Agreement](LICENSE-CISST), at your option.
 In the source headers, `LicenseRef-CISST` refers to `LICENSE-CISST`.
 
-The [dvrk_hrsv_widget package](ros/dvrk_hrsv_widget/package.xml) retains its
-existing BSD license declaration.
-
 Links
 =====
 
