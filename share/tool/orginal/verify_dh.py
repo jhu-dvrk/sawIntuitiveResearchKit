@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 import sys
 import os
 import re

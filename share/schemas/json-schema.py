@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 # simple program to load a JSON schema and file to validate.  this is
 # a bit better than the jsonschema program provided with jsonschema

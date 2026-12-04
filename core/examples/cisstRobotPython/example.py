@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 # example of Python script using cisstRobotPython
 
 import cisstRobotPython

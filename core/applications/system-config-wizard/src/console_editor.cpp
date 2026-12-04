@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 #include "accordion.hpp"
 #include "console_editor.hpp"
 #include "config_sources.hpp"

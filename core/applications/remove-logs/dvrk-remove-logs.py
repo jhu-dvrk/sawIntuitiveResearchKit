@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 #
 # Script used to find and remove cisstLog files

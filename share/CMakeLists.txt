@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 cmake_minimum_required (VERSION 3.16)
 project (dvrk_config VERSION 2.5.0)
 

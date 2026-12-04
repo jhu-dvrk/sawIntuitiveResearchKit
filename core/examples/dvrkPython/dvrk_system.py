@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 # Start dVRK system
 
 import os, sys, ctypes
