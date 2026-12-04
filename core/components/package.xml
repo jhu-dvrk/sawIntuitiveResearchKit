@@ -5,7 +5,8 @@
   sawIntuitiveResearchKit
   </description>
   <maintainer email="anton.deguet@jhu.edu">Anton Deguet</maintainer>
-  <license>cisst</license>
+  <license>MIT</license>
+  <license>LicenseRef-CISST</license>
   <url>https://github.com/jhu-saw/sawIntuitiveResearchKit</url>
 
   <build_depend>cisst_netlib</build_depend>

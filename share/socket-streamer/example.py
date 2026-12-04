@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 # This is a dummy test script
 
 # If you plan to write your own client based on this code, make sure

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
 
 print_usage ()
 {

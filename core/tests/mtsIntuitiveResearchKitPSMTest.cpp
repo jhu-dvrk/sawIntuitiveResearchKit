@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 // Regression coverage for independent snake joints and the physical IK/FK chain.
 #include <cppunit/TestFixture.h>
 #include <cppunit/extensions/HelperMacros.h>

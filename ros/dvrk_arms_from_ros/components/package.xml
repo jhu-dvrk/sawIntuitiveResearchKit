@@ -5,7 +5,8 @@
   sawIntuitiveResearchKit compatible arm from ROS topics
   </description>
   <maintainer email="anton.deguet@jhu.edu">Anton Deguet</maintainer>
-  <license>cisst</license>
+  <license>MIT</license>
+  <license>LicenseRef-CISST</license>
   <url>https://github.com/jhu-dvrk/dvrk_ros</url>
 
   <buildtool_depend condition="$ROS_VERSION == 1">catkin</buildtool_depend>

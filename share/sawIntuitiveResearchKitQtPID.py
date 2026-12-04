@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 # Create and run the sawIntuitiveResearchKitQtPID application using Python.
 # From command line:  python -i sawIntuitiveResearchKitQtPID.py
 # From Python:  from sawIntuitiveResearchKitQtPID import *

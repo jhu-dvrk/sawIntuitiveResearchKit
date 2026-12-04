@@ -3,11 +3,17 @@ sawIntuitiveResearchKit
 
 Libraries and applications for the da Vinci Research Kit
 
+License
+-------
+
+You may use sawIntuitiveResearchKit under either the [MIT License](LICENSE) or the
+[CISST Software License Agreement](LICENSE-CISST), at your option.
+In the source headers, `LicenseRef-CISST` refers to `LICENSE-CISST`.
+
 Links
 =====
 
  * Documentation: http://github.com/jhu-dvrk/sawIntuitiveResearchKit/wiki
- * License: http://github.com/jhu-cisst/cisst/blob/master/license.txt
  * JHU-LCSR software: http://jhu-lcsr.github.io/software/
  * [Code of conduct](CODE_OF_CONDUCT.md)
  

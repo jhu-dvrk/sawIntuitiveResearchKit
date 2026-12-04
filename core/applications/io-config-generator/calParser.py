@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 """
 Parser for reading variables from .cal files written in Matlab syntax
 

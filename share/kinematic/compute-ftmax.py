@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 import numpy as np
 from numpy.linalg import inv
 

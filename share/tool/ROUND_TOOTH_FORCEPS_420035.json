@@ -1,4 +1,3 @@
-/* -*- Mode: Javascript; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- */
 {
     // Derived from ROUND_TOOTH_FORCEPS_400035.json for the Si model.
     // Only roll D is changed to 0.4670 m; limits, coupling and engagement
