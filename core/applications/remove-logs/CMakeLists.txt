@@ -16,8 +16,10 @@ set (sawIntuitiveResearchKitRemoveLogs_FILES
 add_custom_target (sawIntuitiveResearchKitRemoveLogs ALL)
 foreach (_file ${sawIntuitiveResearchKitRemoveLogs_FILES})
   add_custom_command (TARGET sawIntuitiveResearchKitRemoveLogs PRE_BUILD
-    COMMAND ${CMAKE_COMMAND} -E
-    copy ${_file} ${EXECUTABLE_OUTPUT_PATH})
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${EXECUTABLE_OUTPUT_PATH}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${_file}" "${EXECUTABLE_OUTPUT_PATH}"
+    VERBATIM)
 endforeach ()
 
 install (

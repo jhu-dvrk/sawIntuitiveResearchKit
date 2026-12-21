@@ -150,9 +150,7 @@ public:
     const prmConfigurationJoint& jointConfig() { return joint_config; }
 };
 
-#if CISST_HAS_JSON
 std::optional<prmConfigurationJoint> loadJointConfig(const Json::Value& config);
 std::optional<KDL::Chain> loadKDLChain(const Json::Value& config);
-#endif  // CISST_HAS_JSON
 
 #endif

@@ -163,8 +163,6 @@ bool robManipulator::clampJoints(Eigen::VectorXd& joints)
     return false;
 }
 
-#if CISST_HAS_JSON
-
 std::optional<prmConfigurationJoint> loadJointConfig(const Json::Value& config)
 {
     prmConfigurationJoint joint_config;
@@ -290,5 +288,3 @@ std::optional<KDL::Chain> loadKDLChain(const Json::Value& config)
 
     return loadChain(kinematics_dynamics_chain);
 }
-
-#endif  // CISST_HAS_JSON

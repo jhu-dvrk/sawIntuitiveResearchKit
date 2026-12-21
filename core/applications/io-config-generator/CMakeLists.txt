@@ -17,8 +17,10 @@ set (sawIntuitiveResearchKitConfigGenerator_FILES
 add_custom_target (sawIntuitiveResearchKitConfigGenerator ALL)
 foreach (_file ${sawIntuitiveResearchKitConfigGenerator_FILES})
   add_custom_command (TARGET sawIntuitiveResearchKitConfigGenerator PRE_BUILD
-    COMMAND ${CMAKE_COMMAND} -E
-    copy ${_file} ${EXECUTABLE_OUTPUT_PATH})
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${EXECUTABLE_OUTPUT_PATH}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${_file}" "${EXECUTABLE_OUTPUT_PATH}"
+    VERBATIM)
 endforeach ()
 
 install (
