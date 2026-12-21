@@ -23,6 +23,6 @@ foreach (_file ${sawIntuitiveResearchKitRemoveLogs_FILES})
 endforeach ()
 
 install (
-  FILES ${sawIntuitiveResearchKitRemoveLogs_FILES}
+  PROGRAMS ${sawIntuitiveResearchKitRemoveLogs_FILES}
   COMPONENT sawIntuitiveResearchKit-Applications
   DESTINATION bin)

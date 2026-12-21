@@ -23,6 +23,6 @@ foreach (_file ${sawIntuitiveResearchKitSDCardUpdater_FILES})
 endforeach ()
 
 install (
-  FILES ${sawIntuitiveResearchKitSDCardUpdater_FILES}
+  PROGRAMS ${sawIntuitiveResearchKitSDCardUpdater_FILES}
   COMPONENT sawIntuitiveResearchKit-Applications
   DESTINATION bin)
