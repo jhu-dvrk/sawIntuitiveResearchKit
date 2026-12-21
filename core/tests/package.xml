@@ -9,11 +9,9 @@
   <license>LicenseRef-CISST</license>
   <url>https://github.com/jhu-saw/sawIntuitiveResearchKit</url>
 
-  <build_depend>cisst_netlib</build_depend>
   <build_depend>cisst</build_depend>
   <build_depend>saw_intuitive_research_kit</build_depend>
 
-  <run_depend>cisst_netlib</run_depend>
   <run_depend>cisst</run_depend>
   <run_depend>saw_intuitive_research_kit</run_depend>
 
