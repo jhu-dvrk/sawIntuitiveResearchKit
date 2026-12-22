@@ -7,7 +7,7 @@
 #ifndef _mtsIntuitiveResearchKitArmQtWidget_h
 #define _mtsIntuitiveResearchKitArmQtWidget_h
 
-#include <eigenqt/WrenchWidget.h>
+#include <EigenQt/WrenchWidget.h>
 #include <cisstMultiTask/mtsComponent.h>
 #include <cisstMultiTask/mtsEventReceiver.h>
 #include <cisstMultiTask/mtsMessageQtWidget.h>

@@ -12,7 +12,7 @@
 // cisst
 #include <cisstCommon/cmnConstants.h>
 #include <cisstMultiTask/mtsInterfaceRequired.h>
-#include <eigenqt/Plot2DWidget.h>
+#include <EigenQt/Plot2DWidget.h>
 
 #include <sawIntuitiveResearchKit/mtsIntuitiveResearchKitPSMQtWidget.h>
 #include <sawIntuitiveResearchKit/mtsIntuitiveResearchKitToolTypes.h>
