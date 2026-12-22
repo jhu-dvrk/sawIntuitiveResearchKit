@@ -41,7 +41,7 @@ namespace dvrk {
 
     class CISST_EXPORT system: public mtsTaskFromSignal
     {
-        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
     public:
         friend class dvrk::console;

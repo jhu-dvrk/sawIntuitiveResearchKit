@@ -93,13 +93,11 @@ void mtsTeleOperationECMTwoHands::Startup(void)
 
     m_mtml_measured_cv_available = mMTML.measured_cv.IsValid();
     if (!m_mtml_measured_cv_available) {
-        CMN_LOG_CLASS_INIT_WARNING << "Startup: MTML::measured_cv is not available, will not use velocity for viscous damping"
-                                   << std::endl;
+        this->Logger()->warn("Startup: MTML::measured_cv is not available, will not use velocity for viscous damping");
     }
     m_mtmr_measured_cv_available = mMTMR.measured_cv.IsValid();
     if (!m_mtmr_measured_cv_available) {
-        CMN_LOG_CLASS_INIT_WARNING << "Startup: MTMR::measured_cv is not available, will not use velocity for viscous damping"
-                                   << std::endl;
+        this->Logger()->warn("Startup: MTMR::measured_cv is not available, will not use velocity for viscous damping");
     }
 }
 
@@ -112,16 +110,16 @@ void mtsTeleOperationECMTwoHands::RunAllStates(void)
     // get MTML Cartesian position/velocity
     executionResult = mMTML.measured_cp(mMTML.m_measured_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTML.measured_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to MTML.measured_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from MTML");
         mTeleopState.SetDesiredState("DISABLED");
     }
     if (m_mtml_measured_cv_available) {
         executionResult = mMTML.measured_cv(mMTML.m_measured_cv);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTML.measured_cv failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to MTML.measured_cv failed \"{}\"",
+                                  executionResult);
             mInterface->SendError(this->GetName() + ": unable to get cartesian velocity from MTML");
             mTeleopState.SetDesiredState("DISABLED");
         }
@@ -130,16 +128,16 @@ void mtsTeleOperationECMTwoHands::RunAllStates(void)
     // get MTMR Cartesian position/velocity
     executionResult = mMTMR.measured_cp(mMTMR.m_measured_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTMR.measured_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to MTMR.measured_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from MTMR");
         mTeleopState.SetDesiredState("DISABLED");
     }
     if (m_mtmr_measured_cv_available) {
         executionResult = mMTMR.measured_cv(mMTMR.m_measured_cv);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTMR.measured_cv failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to MTMR.measured_cv failed \"{}\"",
+                                  executionResult);
             mInterface->SendError(this->GetName() + ": unable to get cartesian velocity from MTMR");
             mTeleopState.SetDesiredState("DISABLED");
         }
@@ -148,8 +146,8 @@ void mtsTeleOperationECMTwoHands::RunAllStates(void)
     // for motion computation
     executionResult = mECM_TwoHands.setpoint_js(mECM_TwoHands.m_setpoint_js);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to ECM.setpoint_js failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to ECM.setpoint_js failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get joint state from ECM");
         mTeleopState.SetDesiredState("DISABLED");
     }

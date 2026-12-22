@@ -84,35 +84,28 @@ std::unique_ptr<GravityCompensationPSM> GravityCompensationPSM::configure(
     Json::Value json_config;
 
     if (!json_reader.parse(json_stream, json_config)) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationPSM"
-                           << ": failed to parse configuration file \""
-                           << physical_dh_file << "\"\n"
-                           << json_reader.getFormattedErrorMessages();
+        cmnLog::Logger()->error("Configure GravityCompensationPSM: failed to parse configuration file \"{}\"\n{}",
+                                physical_dh_file, json_reader.getFormattedErrorMessages());
         return nullptr;
     }
 
     const Json::Value json_dh = json_config["DH"];
     if (json_dh.isNull() || !json_dh.isObject()) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationPSM"
-                           << ": failed to load find DH parameters in \""
-                           << physical_dh_file << "\"\n";
+        cmnLog::Logger()->error("Configure GravityCompensationPSM: failed to load find DH parameters in \"{}\"",
+                                physical_dh_file);
         return nullptr;
     }
 
     const auto kdl_chain = loadKDLChain(json_dh);
     if (!kdl_chain.has_value()) {
-        CMN_LOG_INIT_ERROR
-            << "Configure GravityCompensationPSM"
-            << ": failed to load kinematics parameters from file \""
-            << physical_dh_file << "\"\n";
+        cmnLog::Logger()->error("Configure GravityCompensationPSM: failed to load kinematics parameters from file \"{}\"",
+                                physical_dh_file);
         return nullptr;
     }
 
     // make sure we have expected number of links
     if (kdl_chain->getNrOfJoints() != 6) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationPSM"
-                           << ": PSM GC kinematics does not match expected "
-                              "number of links for Si";
+        cmnLog::Logger()->error("Configure GravityCompensationPSM: PSM GC kinematics does not match expected number of links for Si");
         return nullptr;
     }
 
@@ -244,10 +237,8 @@ void mtsIntuitiveResearchKitPSM::PostConfigure(const Json::Value & jsonConfig,
         const auto toolIndexFile = jsonToolIndexFile.asString();
         auto fullname = configPath.Find(toolIndexFile);
         if (fullname == "") {
-            CMN_LOG_CLASS_INIT_ERROR << "PostConfigure: " << this->GetName()
-                                     << " using file \"" << filename << "\" can't find tool index file \""
-                                     << toolIndexFile << "\" in path: "
-                                     << configPath << std::endl;
+            this->Logger()->error("PostConfigure: {} using file \"{}\" can't find tool index file \"{}\" in path: {}",
+                                  this->GetName(), filename, toolIndexFile, configPath);
             exit(EXIT_FAILURE);
         }
         load_tool_list(configPath, toolIndexFile);
@@ -265,16 +256,13 @@ void mtsIntuitiveResearchKitPSM::PostConfigure(const Json::Value & jsonConfig,
                 // check if the tool is in the supported list (string name)
                 const bool found = m_tool_list.Find(fixedTool, m_tool_index);
                 if (!found) {
-                    CMN_LOG_CLASS_INIT_ERROR << "PostConfigure: " << this->GetName()
-                                             << ", \"" << fixedTool << "\" found in file \""
-                                             << filename << "\" is not a supported type." << std::endl
-                                             << "Supported tool types are:\n" << m_tool_list.PossibleNames("\n") << std::endl;
+                    this->Logger()->error("PostConfigure: {}, \"{}\" found in file \"{}\" is not a supported type.\nSupported tool types are:\n{}",
+                                          this->GetName(), fixedTool, filename, m_tool_list.PossibleNames("\n"));
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_CLASS_INIT_ERROR << "PostConfigure: " << this->GetName()
-                                         << " can't find field \"tool\" in file \""
-                                         << filename << "\" which is required since \"tool-detection\" is set to \"FIXED\"" << std::endl;
+                this->Logger()->error("PostConfigure: {} can't find field \"tool\" in file \"{}\" which is required since \"tool-detection\" is set to \"FIXED\"",
+                                      this->GetName(), filename);
                 exit(EXIT_FAILURE);
             }
         }
@@ -292,15 +280,14 @@ void mtsIntuitiveResearchKitPSM::PostConfigure(const Json::Value & jsonConfig,
     if ((generation() == dvrk::generation::Si)
         && (m_mounting_pitch > std::numeric_limits<double>::max())
         ) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName() << std::endl
-                                 << "\"mounting_pitch\" was not defined in \"" << filename << "\"" << std::endl
-                                 << "If your PSM is mounted on the SUJ you should add it using: " << std::endl
-                                 << " \"mounting_pitch\": " << std::to_string(-45.0 * cmnPI_180)
-                                 << " // " << std::to_string(-45.0) << " degrees for PSM1 and PSM2"
-                                 << "Or:"
-                                 << " \"mounting_pitch\": " << std::to_string(-15.0 * cmnPI_180)
-                                 << " // " << std::to_string(-15.0) << " degrees for PSM3"
-                                 << std::endl;
+        this->Logger()->error("Configure: {}\n\"mounting_pitch\" was not defined in \"{}\"\n"
+                              "If your PSM is mounted on the SUJ you should add it using:\n"
+                              " \"mounting_pitch\": {} // {} degrees for PSM1 and PSM2"
+                              "Or:"
+                              " \"mounting_pitch\": {} // {} degrees for PSM3",
+                              this->GetName(), filename,
+                              -45.0 * cmnPI_180, -45.0,
+                              -15.0 * cmnPI_180, -15.0);
         exit(EXIT_FAILURE);
     }
 }
@@ -314,18 +301,17 @@ void mtsIntuitiveResearchKitPSM::ConfigureGC(const Json::Value & jsonConfig,
     if (!jsonPhysicalDH.isNull()) {
         physical_dh_name = jsonPhysicalDH.asString();
     } else if (m_generation == dvrk::generation::Si) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConfigureGC: " << GetName() << ": no GC kinematics specified, using default for PSM Si" << std::endl;
+        this->Logger()->info("ConfigureGC: {}: no GC kinematics specified, using default for PSM Si", GetName());
         physical_dh_name = "kinematic/PSM_Si_physical.json";
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConfigureGC: " << GetName() << ": no GC kinematics specified, so gravity compensation is not available" << std::endl;
+        this->Logger()->info("ConfigureGC: {}: no GC kinematics specified, so gravity compensation is not available", GetName());
         return;
     }
 
     const auto physical_dh = configPath.Find(physical_dh_name);
     if (physical_dh == "") {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC: " << this->GetName()
-                                 << " using file \"" << filename << "\", can't find GC kinematics file \""
-                                 << physical_dh << "\"" << std::endl;
+        this->Logger()->error("ConfigureGC: {} using file \"{}\", can't find GC kinematics file \"{}\"",
+                              this->GetName(), filename, physical_dh);
         exit(EXIT_FAILURE);
     }
 
@@ -333,7 +319,7 @@ void mtsIntuitiveResearchKitPSM::ConfigureGC(const Json::Value & jsonConfig,
     if (m_gc) {
         m_rob_gravity_compensation = m_gc.get();
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC: failed to configure using GC kinematics file \"" << physical_dh << "\"";
+        this->Logger()->error("ConfigureGC: failed to configure using GC kinematics file \"{}\"", physical_dh);
         exit(EXIT_FAILURE);
     }
 }
@@ -358,9 +344,8 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
         absolute_tool_path = path.Find(filename);
         // still not found, try to add suffix to search again
         if (absolute_tool_path == "") {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": failed to locate tool file for \""
-                                     << filename << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: failed to locate tool file for \"{}\"",
+                                  this->GetName(), filename);
             return false;
         }
     }
@@ -371,18 +356,13 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
 
         std::ifstream jsonStream = std::ifstream(absolute_tool_path.c_str());
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": failed to parse configuration file \""
-                                     << absolute_tool_path << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("ConfigureTool {}: failed to parse configuration file \"{}\"\n{}",
+                                  this->GetName(), absolute_tool_path, jsonReader.getFormattedErrorMessages());
             return false;
         }
 
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                                   << " using file \"" << absolute_tool_path << "\"" << std::endl
-                                   << "----> content of configuration file: " << std::endl
-                                   << jsonConfig << std::endl
-                                   << "<----" << std::endl;
+        this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                             this->GetName(), absolute_tool_path, jsonConfig.toStyledString());
 
         m_snake_like = false;
         const Json::Value snakeLike = jsonConfig["snake-like"];
@@ -395,18 +375,16 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
 
         // check that the kinematic chain length makes sense
         if (Manipulator->numJoints() != 6) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": incorrect number of joints (DH), found "
-                                     << Manipulator->numJoints() << ", expected " << 6
-                                     << std::endl;
+            this->Logger()->error("ConfigureTool {}: incorrect number of joints (DH), found {}, expected {}",
+                                  this->GetName(), Manipulator->numJoints(), 6);
             return false;
         }
 
         // load tool tip transform if any (with warning)
         const Json::Value jsonToolTip = jsonConfig["tooltip_offset"];
         if (jsonToolTip.isNull()) {
-            CMN_LOG_CLASS_INIT_WARNING << "ConfigureTool " << this->GetName()
-                                       << ": can find \"tooltip_offset\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->warn("ConfigureTool {}: can find \"tooltip_offset\" data in \"{}\"",
+                                 this->GetName(), absolute_tool_path);
         } else {
             cmnDataJSON<Eigen::Isometry3d>::DeSerializeText(ToolOffsetTransformation, jsonToolTip);
             Manipulator->setEndEffectorOffset(ToolOffsetTransformation);
@@ -415,8 +393,8 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
         // load coupling information (required)
         const Json::Value jsonCoupling = jsonConfig["coupling"];
         if (jsonCoupling.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"coupling\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"coupling\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         }
 
@@ -437,30 +415,30 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
         // load jaw data, i.e. joint and torque limits
         const Json::Value jsonJaw = jsonConfig["jaw"];
         if (jsonJaw.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"jaw\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"jaw\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         }
         const Json::Value jsonJawQMin = jsonJaw["qmin"];
         if (jsonJawQMin.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"jaw::qmin\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"jaw::qmin\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         } else {
             m_jaw_configuration_js.PositionMin() = Eigen::ArrayXd({{jsonJawQMin.asDouble()}});
         }
         const Json::Value jsonJawQMax = jsonJaw["qmax"];
         if (jsonJawQMax.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"jaw::qmax\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"jaw::qmax\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         } else {
             m_jaw_configuration_js.PositionMax() = Eigen::ArrayXd({{jsonJawQMax.asDouble()}});
         }
         const Json::Value jsonJawFTMax = jsonJaw["ftmax"];
         if (jsonJawFTMax.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"jaw::ftmax\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"jaw::ftmax\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         } else {
             m_jaw_configuration_js.EffortMin() = Eigen::ArrayXd({{-jsonJawFTMax.asDouble()}});
@@ -473,32 +451,30 @@ bool mtsIntuitiveResearchKitPSM::ConfigureTool(const std::string & filename)
         // load lower/upper position used to engage the tool(required)
         const Json::Value jsonEngagePosition = jsonConfig["tool_engage_position"];
         if (jsonEngagePosition.isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": can find \"tool_engage_position\" data in \"" << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: can find \"tool_engage_position\" data in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         }
         // lower
         cmnDataJSON<Eigen::VectorXd>::DeSerializeText(m_tool_engage_lower_position,
                                                    jsonEngagePosition["lower"]);
         if (m_tool_engage_lower_position.size() != 4) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": \"tool_engage_position\" : \"lower\" must contain 4 elements in \""
-                                     << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: \"tool_engage_position\" : \"lower\" must contain 4 elements in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         }
         // upper
         cmnDataJSON<Eigen::VectorXd>::DeSerializeText(m_tool_engage_upper_position,
                                                    jsonEngagePosition["upper"]);
         if (m_tool_engage_upper_position.size() != 4) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName()
-                                     << ": \"tool_engage_position\" : \"upper\" must contain 4 elements in \""
-                                     << absolute_tool_path << "\"" << std::endl;
+            this->Logger()->error("ConfigureTool {}: \"tool_engage_position\" : \"upper\" must contain 4 elements in \"{}\"",
+                                  this->GetName(), absolute_tool_path);
             return false;
         }
 
     } catch (...) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureTool " << this->GetName() << ": make sure the file \""
-                                 << absolute_tool_path << "\" is in JSON format" << std::endl;
+        this->Logger()->error("ConfigureTool {}: make sure the file \"{}\" is in JSON format",
+                              this->GetName(), absolute_tool_path);
         return false;
     }
 
@@ -513,25 +489,22 @@ void mtsIntuitiveResearchKitPSM::ConfigureToolDH(
     // load DH parameters
     const Json::Value jsonDH = json_config["DH"];
     if (jsonDH.isNull()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureToolDH " << this->GetName()
-                                 << ": can find \"DH\" data in configuration file \""
-                                 << filename << "\"" << std::endl;
+        this->Logger()->error("ConfigureToolDH {}: can find \"DH\" data in configuration file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
     const auto tool_chain = loadKDLChain(jsonDH);
     if (!tool_chain.has_value()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureToolDH " << this->GetName()
-                                 << ": failed to load kinematics parameters from file \""
-                                 << filename << std::endl;
+        this->Logger()->error("ConfigureToolDH {}: failed to load kinematics parameters from file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
     const auto tool_joints = loadJointConfig(jsonDH);
     if (!tool_joints.has_value()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureToolDH " << this->GetName()
-                                 << ": failed to load joint configuration parameters from file \""
-                                 << filename << std::endl;
+        this->Logger()->error("ConfigureToolDH {}: failed to load joint configuration parameters from file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
@@ -1185,8 +1158,8 @@ void mtsIntuitiveResearchKitPSM::RunEngagingTool(void)
             std::string message = this->GetName();
             message.append(": tool tip is outside the cannula, assuming it doesn't need to \"engage\".");
             message.append("  If the tool is not engaged properly, move the sterile adapter all the way up and re-insert the tool.");
-            CMN_LOG_CLASS_INIT_VERBOSE << "RunEngagingTool: distance to RCM is " << distanceToRCM
-                                       << ", depth threshold is " << depth << std::endl;
+            this->Logger()->info("RunEngagingTool: distance to RCM is {}, depth threshold is {}",
+                                 distanceToRCM, depth);
             m_arm_interface->SendStatus(message);
             mArmState.SetCurrentState("TOOL_ENGAGED");
         }
@@ -1785,7 +1758,7 @@ void mtsIntuitiveResearchKitPSM::EventHandlerToolType(const std::string & toolTy
     m_arm_interface->SendStatus(this->GetName() + ": setting up for tool type \"" + toolType + "\"");
     // check if the tool is in the supported list
     if (!m_tool_list.Find(toolType, m_tool_index)) {
-        CMN_LOG_CLASS_RUN_ERROR << "Supported tool types are:\n" << m_tool_list.PossibleNames("\n") << std::endl;
+        this->Logger()->error("Supported tool types are:\n{}", m_tool_list.PossibleNames("\n"));
         m_arm_interface->SendError(this->GetName() + ": tool type \""
                                    + toolType + "\" is not supported, see cisstLog for details");
         ToolEvents.tool_type(std::string("ERROR"));

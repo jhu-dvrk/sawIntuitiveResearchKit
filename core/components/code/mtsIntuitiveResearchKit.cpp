@@ -4,36 +4,34 @@
 // Authors: Anton Deguet
 // Created on: 2023-10-26
 
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstOSAbstraction/osaTime.h>
 #include <sawIntuitiveResearchKit/mtsIntuitiveResearchKit.h>
 
 mtsIntuitiveResearchKit::Logger::Logger(void)
 {
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLevel(spdlog::level::trace);
     // sawRobotIO
-    cmnLogger::SetMaskClassMatching("mtsDigital", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsDallasChip", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsRobot", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLoggerLevelMatching("mtsDigital", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsDallasChip", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsRobot", spdlog::level::trace);
     // sawControllers
-    cmnLogger::SetMaskClassMatching("mtsPID", CMN_LOG_ALLOW_ALL);
+    cmnLog::SetLoggerLevelMatching("mtsPID", spdlog::level::trace);
     // sawIntuitiveResearchKit
-    cmnLogger::SetMaskClassMatching("mtsDaVinci", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsIntuitiveResearchKit", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsTeleOperation", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("dvrk_", CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cerr, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLoggerLevelMatching("mtsDaVinci", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsIntuitiveResearchKit", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsTeleOperation", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("dvrk_", spdlog::level::trace);
+    cmnLog::AddStdErr(spdlog::level::warn);
     // add log file with date so logs don't get overwritten
     std::string currentDateTime;
     osaGetDateTimeString(currentDateTime);
     m_log_file_stream = new std::ofstream(std::string("cisstLog-" + currentDateTime + ".txt").c_str());
-    cmnLogger::AddChannel(*m_log_file_stream);
-    cmnLogger::HaltDefaultLog(); // stop log to default cisstLog.txt
+    cmnLog::AddStream(*m_log_file_stream);
+    cmnLog::HaltDefaultLog(); // stop log to default cisstLog.txt
 }
 
 void mtsIntuitiveResearchKit::Logger::Stop(void)
 {
-  cmnLogger::Kill();
+  cmnLog::Shutdown();
 }

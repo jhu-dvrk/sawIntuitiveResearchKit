@@ -193,10 +193,8 @@ void dvrk::system_Qt::configure(dvrk::system * system)
             break;
 
         default:
-            CMN_LOG_CLASS_INIT_ERROR << "dvrk::system_Qt: arm "
-                                     << name
-                                     << ": unable to create appropriate Qt widgets for arm of this type"
-                                     << std::endl;
+            this->Logger()->error("dvrk::system_Qt: arm {}: unable to create appropriate Qt widgets for arm of this type",
+                                  name);
         }
     }
 
@@ -247,7 +245,7 @@ void dvrk::system_Qt::configure(dvrk::system * system)
                 }
                 break;
             default:
-                CMN_LOG_CLASS_INIT_ERROR << " undefined teleop type" << std::endl;
+                this->Logger()->error("undefined teleop type");
                 exit(EXIT_FAILURE);
                 break;
             }

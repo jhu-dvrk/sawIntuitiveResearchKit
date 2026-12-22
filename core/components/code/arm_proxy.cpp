@@ -45,15 +45,15 @@ void dvrk::arm_proxy::post_configure(void)
     if (m_config->expects_IO()) {
         // valid string
         if (m_config->IO == "") {
-            CMN_LOG_INIT_ERROR << "arm_proxy::post_configure: \"IO\" must be provided for native or derived arm: "
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("arm_proxy::post_configure: \"IO\" must be provided for native or derived arm: {}",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
         // registered in component manager?
         auto iter = m_system->m_IO_proxies.find(m_config->IO);
         if (iter == m_system->m_IO_proxies.end()) {
-            CMN_LOG_INIT_ERROR << "arm_proxy::post_configure: IO \""
-                               << m_config->IO << "\" is not defined in \"IOs\"" << std::endl;
+            cmnLog::Logger()->error("arm_proxy::post_configure: IO \"{}\" is not defined in \"IOs\"",
+                                    m_config->IO);
             exit(EXIT_FAILURE);
         }
         m_IO_component_name = m_config->IO;
@@ -66,16 +66,16 @@ void dvrk::arm_proxy::post_configure(void)
             m_arm_component_name = m_config->component;
             m_arm_interface_name = m_config->interface;
         } else {
-            CMN_LOG_INIT_ERROR << "arm_proxy::post_configure: \"component\" and \"interface\" must be provided for generic or derived arm: "
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("arm_proxy::post_configure: \"component\" and \"interface\" must be provided for generic or derived arm: {}",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
     }
 
     // check base frame settings
     if (!m_config->base_frame.valid()) {
-        CMN_LOG_INIT_ERROR << "arm_proxy::post_configure, base_frame must be defined by either \"reference_frame\" name and \"transform\" OR \"component\" and \"interface\" for "
-                           << m_name << std::endl;
+        cmnLog::Logger()->error("arm_proxy::post_configure, base_frame must be defined by either \"reference_frame\" name and \"transform\" OR \"component\" and \"interface\" for {}",
+                                m_name);
         exit(EXIT_FAILURE);
     } else {
         if ((m_config->base_frame.component != "") && (m_config->base_frame.interface != "")) {
@@ -97,8 +97,8 @@ void dvrk::arm_proxy::create_arm()
     if (m_config->arm_file != "") {
         m_arm_configuration_file = m_system->find_file(m_config->arm_file);
         if (m_arm_configuration_file == "") {
-            CMN_LOG_INIT_ERROR << "arm_proxy::create_arm: can't find configuration file " << m_config->arm_file
-                               << " for arm " << m_name << std::endl;
+            cmnLog::Logger()->error("arm_proxy::create_arm: can't find configuration file {} for arm {}",
+                                    m_config->arm_file, m_name);
             exit(EXIT_FAILURE);
         }
     } else {
@@ -106,20 +106,19 @@ void dvrk::arm_proxy::create_arm()
         if ((m_config->type != dvrk::arm_type::FOCUS_CONTROLLER)
             && (m_config->simulation != prmSimulationType::KINEMATIC)) {
             if (m_config->serial == "") {
-                CMN_LOG_INIT_ERROR << "arm_proxy::create_arm: serial number required for arm "
-                                   << m_name << std::endl;
+                cmnLog::Logger()->error("arm_proxy::create_arm: serial number required for arm {}",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
             const auto default_file = m_config->name_on_IO + "-" + m_config->serial + ".json";
             m_arm_configuration_file = m_system->find_file(default_file);
             if (m_arm_configuration_file == "") {
-                CMN_LOG_INIT_ERROR << "arm_proxy::create_arm: can't find \"arm\" setting for arm "
-                                   << m_name << ". \"arm\" is not set and the default file "
-                                   << default_file << " doesn't seem to exist either." << std::endl;
+                cmnLog::Logger()->error("arm_proxy::create_arm: can't find \"arm\" setting for arm {}. \"arm\" is not set and the default file {} doesn't seem to exist either.",
+                                        m_name, default_file);
                 exit(EXIT_FAILURE);
             } else {
-                CMN_LOG_INIT_VERBOSE << "arm_proxy::create_arm: using the default file "
-                                     << default_file << " for arm " << m_name << std::endl;
+                cmnLog::Logger()->info("arm_proxy::create_arm: using the default file {} for arm {}",
+                                       default_file, m_name);
 
             }
         }
@@ -197,18 +196,16 @@ void dvrk::arm_proxy::create_arm()
             if (component) {
                 mtsIntuitiveResearchKitMTM * mtm = dynamic_cast<mtsIntuitiveResearchKitMTM *>(component);
                 if (mtm) {
-                    std::cerr << CMN_LOG_DETAILS << " is this risky?" << std::endl;
+                    cmnLog::Logger()->warn("dvrk::arm_proxy::ConfigureArm: is this risky?");
                     m_arm = std::shared_ptr<mtsIntuitiveResearchKitMTM>(mtm, [](mtsIntuitiveResearchKitMTM *){ });
                 } else {
-                    CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsIntuitiveResearchKitMTM."
-                                       << std::endl;
+                    cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" doesn't seem to be derived from mtsIntuitiveResearchKitMTM.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }
@@ -220,18 +217,16 @@ void dvrk::arm_proxy::create_arm()
             if (component) {
                 mtsIntuitiveResearchKitPSM * psm = dynamic_cast<mtsIntuitiveResearchKitPSM *>(component);
                 if (psm) {
-                    std::cerr << CMN_LOG_DETAILS << " is this risky?" << std::endl;
+                    cmnLog::Logger()->warn("dvrk::arm_proxy::ConfigureArm: is this risky?");
                     m_arm = std::shared_ptr<mtsIntuitiveResearchKitArm>(psm);
                 } else {
-                    CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsIntuitiveResearchKitPSM."
-                                       << std::endl;
+                    cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" doesn't seem to be derived from mtsIntuitiveResearchKitPSM.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }
@@ -243,18 +238,16 @@ void dvrk::arm_proxy::create_arm()
             if (component) {
                 mtsIntuitiveResearchKitECM * ecm = dynamic_cast<mtsIntuitiveResearchKitECM *>(component);
                 if (ecm) {
-                    std::cerr << CMN_LOG_DETAILS << " is this risky?" << std::endl;
+                    cmnLog::Logger()->warn("dvrk::arm_proxy::ConfigureArm: is this risky?");
                     m_arm = std::shared_ptr<mtsIntuitiveResearchKitArm>(ecm);
                 } else {
-                    CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsIntuitiveResearchKitECM."
-                                       << std::endl;
+                    cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" doesn't seem to be derived from mtsIntuitiveResearchKitECM.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "dvrk::arm_proxy::ConfigureArm: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("dvrk::arm_proxy::ConfigureArm: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }
@@ -319,22 +312,21 @@ void dvrk::arm_proxy::configure_IO(void)
         if (m_config->serial != "") {
             config_file = "sawRobotIO1394-" + m_config->name_on_IO + "-" + m_config->serial + ".json";
         } else {
-            CMN_LOG_INIT_ERROR << "arm_proxy::configure_IO: can't find \"serial\" nor \"IO_file\" setting for arm \""
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("arm_proxy::configure_IO: can't find \"serial\" nor \"IO_file\" setting for arm \"{}\"",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
     }
     m_IO_configuration_file = m_system->find_file(config_file);
     if (m_IO_configuration_file == "") {
-        CMN_LOG_INIT_ERROR << "arm_proxy::configure_IO: can't find IO file " << config_file << std::endl;
+        cmnLog::Logger()->error("arm_proxy::configure_IO: can't find IO file {}", config_file);
         exit(EXIT_FAILURE);
     }
 
     // search for the IO component
     auto iter_IO = m_system->m_IO_proxies.find(m_config->IO);
-    CMN_LOG_INIT_VERBOSE << "arm_proxy::configure_IO: configuring IO \""
-                         << m_config->IO << "\" for arm " << m_name
-                         << " using configuration file: " << m_IO_configuration_file << std::endl;
+    cmnLog::Logger()->info("arm_proxy::configure_IO: configuring IO \"{}\" for arm {} using configuration file: {}",
+                           m_config->IO, m_name, m_IO_configuration_file);
     // configure_IO should only happen if IO is valid
     CMN_ASSERT(iter_IO != m_system->m_IO_proxies.end());
     iter_IO->second->m_IO->Configure(m_IO_configuration_file);
@@ -354,14 +346,14 @@ void dvrk::arm_proxy::configure_IO(void)
             if (m_config->serial != "") {
                 config_file = "sawRobotIO1394-" + m_config->name_on_IO + "-gripper-" + m_config->serial + ".json";
             } else {
-                CMN_LOG_INIT_ERROR << "arm_proxy::configure_IO: can't find \"serial\" nor \"IO_gripper_file\" setting for arm \""
-                                   << m_name << std::endl;
+                cmnLog::Logger()->error("arm_proxy::configure_IO: can't find \"serial\" nor \"IO_gripper_file\" setting for arm \"{}\"",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }
         m_IO_gripper_configuration_file = m_system->find_file(config_file);
         if (m_IO_gripper_configuration_file == "") {
-            CMN_LOG_INIT_ERROR << "arm_proxy::configure_IO: can't find IO gripper file " << config_file << std::endl;
+            cmnLog::Logger()->error("arm_proxy::configure_IO: can't find IO gripper file {}", config_file);
             exit(EXIT_FAILURE);
         }
 
@@ -381,9 +373,8 @@ void dvrk::arm_proxy::create_PID(void)
     std::string pid_config;
     if (m_config->PID_file !=  "") {
         m_PID_configuration_file = m_config->PID_file;
-        CMN_LOG_INIT_VERBOSE << "ConfigurePID: using \"PID\" file name for arm \""
-                             << m_name << "\": \""
-                             << m_PID_configuration_file << "\"" << std::endl;
+        cmnLog::Logger()->info("ConfigurePID: using \"PID\" file name for arm \"{}\": \"{}\"",
+                               m_name, m_PID_configuration_file);
     } else {
         // not user defined, try to find the default
         auto generation = this->generation();
@@ -404,18 +395,17 @@ void dvrk::arm_proxy::create_PID(void)
         } else {
             m_PID_configuration_file = "pid/sawControllersPID-" + m_name + ".json";
         }
-        CMN_LOG_INIT_VERBOSE << "ConfigurePID: no \"PID\" file name for arm \""
-                             << m_name << "\", using default based on type and generation: \""
-                             << m_PID_configuration_file << "\"" << std::endl;
+        cmnLog::Logger()->info("ConfigurePID: no \"PID\" file name for arm \"{}\", using default based on type and generation: \"{}\"",
+                               m_name, m_PID_configuration_file);
     }
 
     auto configuration_file = m_system->find_file(m_PID_configuration_file);
     if (configuration_file == "") {
-        CMN_LOG_INIT_ERROR << "configure_PID: can't find PID file " << m_PID_configuration_file << std::endl;
+        cmnLog::Logger()->error("configure_PID: can't find PID file {}", m_PID_configuration_file);
         exit(EXIT_FAILURE);
     }
 
-    CMN_LOG_INIT_VERBOSE << "configure_PID: found file " << configuration_file << std::endl;
+    cmnLog::Logger()->info("configure_PID: found file {}", configuration_file);
     m_PID_configuration_file = configuration_file;
     m_PID_component_name = m_name + "_PID";
 
@@ -449,7 +439,7 @@ void dvrk::arm_proxy::set_base_frame_if_needed(void)
         m_base_frame.Valid() = true;
 
         if (m_arm == nullptr) {
-            CMN_LOG_INIT_ERROR << "arm_proxy::set_base_frame_if_needed failed, arm needs to be configured first" << std::endl;
+            cmnLog::Logger()->error("arm_proxy::set_base_frame_if_needed failed, arm needs to be configured first");
             exit(EXIT_FAILURE);
         }
         m_arm->set_base_frame(m_base_frame);
@@ -500,7 +490,7 @@ dvrk::generation dvrk::arm_proxy::generation(void) const
             return dvrk::generation::Classic;
         }
     }
-    CMN_LOG_INIT_ERROR << "arm_proxy::generation failed, arm needs to be configured first" << std::endl;
+    cmnLog::Logger()->error("arm_proxy::generation failed, arm needs to be configured first");
     exit(EXIT_FAILURE);
     return dvrk::generation::GENERATION_UNDEFINED;
 }

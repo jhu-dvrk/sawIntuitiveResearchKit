@@ -58,8 +58,8 @@ void dvrk::console::post_configure(void)
             }
             m_teleop_proxies[name] = teleop_proxy;
         } else {
-            CMN_LOG_INIT_ERROR << "post_configure: failed to configure teleop_ECMs, "
-                               << name << " already exists" << std::endl;
+            cmnLog::Logger()->error("post_configure: failed to configure teleop_ECMs, {} already exists",
+                                    name);
             exit(EXIT_FAILURE);
         }
     }
@@ -89,8 +89,8 @@ void dvrk::console::post_configure(void)
             m_local_clutch_handlers.emplace(name, clutch_handler);
             m_teleop_proxies[name] = teleop_proxy;
         } else {
-            CMN_LOG_INIT_ERROR << "post_configure: failed to configure teleop_PSMs, "
-                               << name << " already exists" << std::endl;
+            cmnLog::Logger()->error("post_configure: failed to configure teleop_PSMs, {} already exists",
+                                    name);
             exit(EXIT_FAILURE);
         }
     }
@@ -113,8 +113,8 @@ void dvrk::console::post_configure(void)
         || (m_config->input_type == console_input_type::PEDALS_DVRK_HEAD_SENSOR)
         || (m_config->input_type == console_input_type::PEDALS_GOOVIS_HEAD_SENSOR)) {
         if (m_config->IO_pedals.IO == "") {
-            CMN_LOG_INIT_ERROR << "console::post_configure: \"IO_pedals\" must be provided for inputs PEDALS_{}: "
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("console::post_configure: \"IO_pedals\" must be provided for inputs PEDALS_{{}}: {}",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
         m_config->clutch.component = m_config->IO_pedals.IO;
@@ -140,8 +140,8 @@ void dvrk::console::post_configure(void)
 
     if (m_config->input_type == console_input_type::PEDALS_ISI_HEAD_SENSOR) {
         if (m_config->IO_head_sensor.IO == "") {
-            CMN_LOG_INIT_ERROR << "console::post_configure: \"IO_head_sensor\" must be provided for inputs PEDALS_ISI_HEAD_SENSOR: "
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("console::post_configure: \"IO_head_sensor\" must be provided for inputs PEDALS_ISI_HEAD_SENSOR: {}",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
         m_config->operator_present.component = m_name + "_daVinci_head_sensor";
@@ -151,16 +151,16 @@ void dvrk::console::post_configure(void)
     if (m_config->input_type == console_input_type::PEDALS_GOOVIS_HEAD_SENSOR) {
 #if sawIntuitiveResearchKit_HAS_HID_HEAD_SENSOR
         if (m_config->HID_file == "") {
-            CMN_LOG_INIT_ERROR << "console::post_configure: \"HID_file\" must be provided for inputs PEDALS_GOOVIS_HEAD_SENSOR: "
-                               << m_name << std::endl;
+            cmnLog::Logger()->error("console::post_configure: \"HID_file\" must be provided for inputs PEDALS_GOOVIS_HEAD_SENSOR: {}",
+                                    m_name);
             exit(EXIT_FAILURE);
         }
         m_config->operator_present.component = m_name + "_goovis_head_sensor";
         m_config->operator_present.interface = "operator_present";
 #else
-        CMN_LOG_INIT_ERROR << "console::post_configure: can't use HID head sensor." << std::endl
-                           << "The code has been compiled with sawIntuitiveResearchKit_HAS_HID_HEAD_SENSOR OFF." << std::endl
-                           << "Re-run CMake, re-compile and try again." << std::endl;
+        cmnLog::Logger()->error("console::post_configure: can't use HID head sensor.\n"
+                                "The code has been compiled with sawIntuitiveResearchKit_HAS_HID_HEAD_SENSOR OFF.\n"
+                                "Re-run CMake, re-compile and try again.");
         exit(EXIT_FAILURE);
 #endif
     } else {
@@ -210,12 +210,12 @@ void dvrk::console::create_components(void)
     }
 
     if (m_config->input_type == console_input_type::PEDALS_GOOVIS_HEAD_SENSOR) {
-        CMN_LOG_INIT_VERBOSE << "console::create_component: configuring hid head sensor with \""
-                             << m_config->HID_file << "\"" << std::endl;
+        cmnLog::Logger()->info("console::create_component: configuring hid head sensor with \"{}\"",
+                               m_config->HID_file);
         const std::string config_file = m_system->find_file(m_config->HID_file);
         if (config_file == "") {
-            CMN_LOG_INIT_ERROR << "console::create_component: can't find configuration file "
-                               << m_config->HID_file << std::endl;
+            cmnLog::Logger()->error("console::create_component: can't find configuration file {}",
+                                    m_config->HID_file);
             exit(EXIT_FAILURE);
         }
 #if sawIntuitiveResearchKit_HAS_HID_HEAD_SENSOR

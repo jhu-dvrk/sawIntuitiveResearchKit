@@ -21,7 +21,7 @@ class GravityCompensationECM;
 
 class CISST_EXPORT mtsIntuitiveResearchKitECM: public mtsIntuitiveResearchKitArm
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
  public:
     mtsIntuitiveResearchKitECM(const std::string & componentName, const double periodInSeconds);

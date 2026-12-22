@@ -24,7 +24,7 @@ class mtsIntuitiveResearchKitSUJSiArmData;
 
 class CISST_EXPORT mtsIntuitiveResearchKitSUJSi: public mtsTaskPeriodic
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
  public:
     static const size_t NumberOfJoints = 4;

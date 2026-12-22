@@ -16,7 +16,7 @@
 // derive from the existing PSM class to extend/change its behavior
 class mtsDerivedPSM: public mtsIntuitiveResearchKitPSM
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     typedef mtsIntuitiveResearchKitPSM BaseType;

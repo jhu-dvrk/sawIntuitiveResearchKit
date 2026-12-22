@@ -15,7 +15,7 @@
 
 class CISST_EXPORT mtsTeleOperationECMTwoHands: public mtsTeleOperationECMBase
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsTeleOperationECMTwoHands(const std::string & componentName, const double periodInSeconds);

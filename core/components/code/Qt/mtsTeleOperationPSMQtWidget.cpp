@@ -72,7 +72,7 @@ mtsTeleOperationPSMQtWidget::mtsTeleOperationPSMQtWidget(const std::string & com
 
 void mtsTeleOperationPSMQtWidget::Configure(const std::string &filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void mtsTeleOperationPSMQtWidget::Startup(void)
@@ -95,7 +95,7 @@ void mtsTeleOperationPSMQtWidget::Startup(void)
 void mtsTeleOperationPSMQtWidget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 void mtsTeleOperationPSMQtWidget::closeEvent(QCloseEvent * event)

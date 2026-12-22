@@ -294,7 +294,7 @@ bool robManipulatorMTM::internalInverseKinematics(
                         std::to_string(chain.getNrOfJoints()) +
                         " joints values but received " +
                         std::to_string(joint_positions.size());
-        CMN_LOG_RUN_ERROR << error_message << std::endl;
+        cmnLog::Logger()->error("{}", error_message);
         return false;
     }
 
@@ -398,7 +398,7 @@ bool robManipulatorMTM::internalInverseKinematics(
         error_message =
             "robManipulatorMTM::InverseKinematics: no platform and wrist "
             "solution within joint limits";
-        CMN_LOG_RUN_ERROR << error_message << std::endl;
+        cmnLog::Logger()->error("{}", error_message);
         return false;
     }
 

@@ -17,7 +17,7 @@ class mtsHIDHeadSensorData;
 
 class CISST_EXPORT mtsHIDHeadSensor: public mtsTaskContinuous
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsHIDHeadSensor(const std::string & componentName);

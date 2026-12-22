@@ -61,7 +61,7 @@ mtsIntuitiveResearchKitArmQtWidget::mtsIntuitiveResearchKitArmQtWidget(const std
 
 void mtsIntuitiveResearchKitArmQtWidget::Configure(const std::string &filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void mtsIntuitiveResearchKitArmQtWidget::Startup(void)

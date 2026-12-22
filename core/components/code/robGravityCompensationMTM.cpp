@@ -7,7 +7,6 @@
 #include "robGravityCompensationMTM.h"
 #include <Eigen/src/Core/Matrix.h>
 #include <cisstCommon/cmnDataFunctionsJSON.h>
-#include <cisstCommon/cmnLogger.h>
 #include <cisstCommon/cmnConstants.h>
 #include <cmath>
 

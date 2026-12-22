@@ -15,7 +15,7 @@ class QComboBox;
 class CISST_EXPORT mtsIntuitiveResearchKitECMQtWidget: public mtsIntuitiveResearchKitArmQtWidget
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsIntuitiveResearchKitECMQtWidget(const std::string & componentName, double periodInSeconds = 50.0 * cmn_ms);

@@ -67,13 +67,13 @@ dvrk::system_Qt_widget::system_Qt_widget(const std::string & _component_name):
 
 void dvrk::system_Qt_widget::Configure(const std::string & filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 
 void dvrk::system_Qt_widget::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Startup" << std::endl;
+    this->Logger()->info("Startup");
     if (!parent()) {
         show();
     }
@@ -120,7 +120,7 @@ void dvrk::system_Qt_widget::Startup(void)
 void dvrk::system_Qt_widget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 
@@ -346,8 +346,7 @@ void dvrk::system_Qt_widget::focus_widget(const QString & _tab_name, const QStri
     if (child) {
         subTab->setCurrentWidget(child);
     } else {
-        std::cerr << CMN_LOG_DETAILS << " can't find widget nor \"" << _tab_name.toStdString()
-                  << "\" tab widget for \""
-                  << _widget_name.toStdString() << "\", did you set the widget name with setObjectName?" << std::endl;
+        this->Logger()->error("can't find widget nor \"{}\" tab widget for \"{}\", did you set the widget name with setObjectName?",
+                              _tab_name.toStdString(), _widget_name.toStdString());
     }
 }

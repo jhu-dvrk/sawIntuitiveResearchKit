@@ -68,18 +68,13 @@ void mtsHIDHeadSensor::Configure(const std::string & filename)
 
         jsonStream.open(filename.c_str());
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": failed to parse configuration file \""
-                                     << filename << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("Configure {}: failed to parse configuration file \"{}\"\n{}",
+                                  this->GetName(), filename, jsonReader.getFormattedErrorMessages());
             exit(EXIT_FAILURE);
         }
 
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                                   << " using file \"" << filename << "\"" << std::endl
-                                   << "----> content of configuration file: " << std::endl
-                                   << jsonConfig << std::endl
-                                   << "<----" << std::endl;
+        this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                             this->GetName(), filename, jsonConfig.toStyledString());
 
         // base component configuration
         mtsComponent::ConfigureJSON(jsonConfig);
@@ -88,18 +83,18 @@ void mtsHIDHeadSensor::Configure(const std::string & filename)
         cmnDataJSON<mtsHIDHeadSensorConfiguration>::DeSerializeText(m_configuration, jsonConfig);
 
     } catch (std::exception & e) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName() << ": parsing file \""
-                                 << filename << "\", got error: " << e.what() << std::endl;
+        this->Logger()->error("Configure {}: parsing file \"{}\", got error: {}",
+                              this->GetName(), filename, e.what());
         exit(EXIT_FAILURE);
     } catch (...) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName() << ": make sure the file \""
-                                 << filename << "\" is in JSON format" << std::endl;
+        this->Logger()->error("Configure {}: make sure the file \"{}\" is in JSON format",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
     // initialize hid
     if (hid_init()) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName() << ": hid_init failed!" << std::endl;
+        this->Logger()->error("Configure {}: hid_init failed!", this->GetName());
     }
 
     // open the device
@@ -109,9 +104,8 @@ void mtsHIDHeadSensor::Configure(const std::string & filename)
 
     // if the device is not found, enumerate existing ones
     if (!m_data->handle) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                 << ": failed to find device based on configuration: " << std::endl
-                                 << m_configuration << std::endl;
+        this->Logger()->error("Configure {}: failed to find device based on configuration:\n{}",
+                              this->GetName(), cmnData<mtsHIDHeadSensorConfiguration>::HumanReadable(m_configuration));
         EnumerateDevices();
         exit(EXIT_FAILURE);
     } else {
@@ -168,9 +162,8 @@ void mtsHIDHeadSensor::Run(void)
     res = hid_write(m_data->handle, buf, 17);
     if (res < 0) {
         m_data->handle = nullptr;
-        CMN_LOG_CLASS_RUN_ERROR << "Run " << this->GetName()
-                                << ": failed to write to device: " << std::endl
-                                << m_configuration << std::endl;
+        this->Logger()->error("Run {}: failed to write to device:\n{}",
+                              this->GetName(), cmnData<mtsHIDHeadSensorConfiguration>::HumanReadable(m_configuration));
         return;
     }
 
@@ -179,9 +172,8 @@ void mtsHIDHeadSensor::Run(void)
     res = hid_read(m_data->handle, buf, sizeof(buf));
     if (res < 0) {
         m_data->handle = nullptr;
-        CMN_LOG_CLASS_RUN_ERROR << "Run " << this->GetName()
-                                << ": failed to read from device: " << std::endl
-                                << m_configuration << std::endl;
+        this->Logger()->error("Run {}: failed to read from device:\n{}",
+                              this->GetName(), cmnData<mtsHIDHeadSensorConfiguration>::HumanReadable(m_configuration));
         return;
     }
 
@@ -191,10 +183,8 @@ void mtsHIDHeadSensor::Run(void)
         present = buf[m_configuration.index_data];
     } else {
         m_data->handle = nullptr;
-        CMN_LOG_CLASS_RUN_ERROR << "Run " << this->GetName()
-                                << ": invalid data index for device: " << std::endl
-                                << m_configuration << std::endl
-                                << "Device returned " << res << " data elements" << std::endl;
+        this->Logger()->error("Run {}: invalid data index for device:\n{}\nDevice returned {} data elements",
+                              this->GetName(), cmnData<mtsHIDHeadSensorConfiguration>::HumanReadable(m_configuration), res);
         return;
     }
 

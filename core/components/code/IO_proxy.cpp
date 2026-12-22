@@ -33,14 +33,13 @@ void dvrk::IO_proxy::post_configure(void)
                 << "   a value below 1 ms, i.e. 0.001." << std::endl
                 << "----------------------------------------------------";
         std::cerr << "dvrk::post_configure" << message.str() << std::endl;
-        CMN_LOG_INIT_WARNING << message.str() << std::endl;
+        cmnLog::Logger()->warn("{}", message.str());
     }
 
     if (m_config->watchdog_timeout > 300.0 * cmn_ms) {
         m_config->watchdog_timeout = 300.0 * cmn_ms;
-        CMN_LOG_INIT_WARNING << "post_configure for IO "
-                             << m_config->name
-                             << ": watchdog_timeout has to be lower than 300 ms, it has been capped at 300 ms" << std::endl;
+        cmnLog::Logger()->warn("post_configure for IO {}: watchdog_timeout has to be lower than 300 ms, it has been capped at 300 ms",
+                               m_config->name);
     }
     if (m_config->watchdog_timeout <= 0.0) {
         m_config->watchdog_timeout = 0.0;
@@ -53,7 +52,7 @@ void dvrk::IO_proxy::post_configure(void)
                 << "   io:watchdog_timeout or set it around 30 ms." << std::endl
                 << "----------------------------------------------------";
         std::cerr << "dvrk::post_configure" << message.str() << std::endl;
-        CMN_LOG_INIT_WARNING << message.str() << std::endl;
+        cmnLog::Logger()->warn("{}", message.str());
     }
 }
 
@@ -67,7 +66,7 @@ void dvrk::IO_proxy::create_IO(void)
     for (const auto & config_file : m_config->configuration_files) {
         std::string file = m_system->find_file(config_file);
         if (file == "") {
-            CMN_LOG_INIT_ERROR << "IO_proxy::create_IO: can't find IO file " << config_file << std::endl;
+            cmnLog::Logger()->error("IO_proxy::create_IO: can't find IO file {}", config_file);
             exit(EXIT_FAILURE);
         }
         m_IO->Configure(file);
@@ -80,7 +79,7 @@ void dvrk::IO_proxy::create_IO(void)
 void dvrk::IO_proxy::configure(const std::string & _file)
 {
     if (m_IO == nullptr) {
-        CMN_LOG_INIT_ERROR << "IO_proxy::configure: create_IO must be called first" << std::endl;
+        cmnLog::Logger()->error("IO_proxy::configure: create_IO must be called first");
         exit(EXIT_FAILURE);
     }
     m_IO->Configure(_file);

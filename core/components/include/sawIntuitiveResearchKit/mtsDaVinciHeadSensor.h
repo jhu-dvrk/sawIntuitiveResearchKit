@@ -15,7 +15,7 @@
 
 class CISST_EXPORT mtsDaVinciHeadSensor: public mtsTaskFromSignal
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsDaVinciHeadSensor(const std::string & componentName);

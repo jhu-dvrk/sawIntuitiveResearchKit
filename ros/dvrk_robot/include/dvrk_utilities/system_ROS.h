@@ -17,7 +17,7 @@ namespace dvrk {
 
     class system_ROS: public mts_ros_crtk_bridge_provided
     {
-        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     public:
         system_ROS(const std::string & name,

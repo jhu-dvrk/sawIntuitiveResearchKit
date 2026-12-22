@@ -542,10 +542,8 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
 
         jsonStream.open(filename.c_str());
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": failed to parse configuration file \""
-                                     << filename << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("Configure {}: failed to parse configuration file \"{}\"\n{}",
+                                  this->GetName(), filename, jsonReader.getFormattedErrorMessages());
             exit(EXIT_FAILURE);
         }
 
@@ -553,11 +551,8 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
         // unchanged so relative assets still resolve from the original file.
         dvrk::apply_arm_overrides(jsonConfig, m_configuration_overrides);
 
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                                   << " using file \"" << filename << "\"" << std::endl
-                                   << "----> content of configuration file: " << std::endl
-                                   << jsonConfig << std::endl
-                                   << "<----" << std::endl;
+        this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                             this->GetName(), filename, jsonConfig.toStyledString());
 
         // base component configuration
         mtsComponent::ConfigureJSON(jsonConfig);
@@ -574,7 +569,7 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
                     << "   \"kinematic\" and options specific to each arm type." << std::endl
                     << "----------------------------------------------------";
             std::cerr << "mtsIntuitiveResearchKitArm::" << message.str() << std::endl;
-            CMN_LOG_CLASS_INIT_ERROR << message.str() << std::endl;
+            this->Logger()->error("{}", message.str());
             exit(EXIT_FAILURE);
         }
 
@@ -595,9 +590,8 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
         // kinematic
         const auto fileKinematic = configPath.Find(jsonKinematic.asString());
         if (fileKinematic == "") {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                     << " using file \"" << filename << "\" can't find kinematic file \""
-                                     << jsonKinematic.asString() << "\"" << std::endl;
+            this->Logger()->error("Configure: {} using file \"{}\" can't find kinematic file \"{}\"",
+                                  this->GetName(), filename, jsonKinematic.asString());
             exit(EXIT_FAILURE);
         } else {
             ConfigureDH(fileKinematic);
@@ -612,14 +606,13 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
             } else if (generation == "Si") {
                 set_generation(dvrk::generation::Si);
             } else {
-                CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                         << ": \"generation\" must be either \"Classic\" or \"Si\", found: "
-                                         << generation << " in " << filename << std::endl;
+                this->Logger()->error("Configure {}: \"generation\" must be either \"Classic\" or \"Si\", found: {} in {}",
+                                      this->GetName(), generation, filename);
                 exit(EXIT_FAILURE);
             }
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": missing \"generation\"" << " in " << filename << std::endl;
+            this->Logger()->error("Configure {}: missing \"generation\" in {}",
+                                  this->GetName(), filename);
             exit(EXIT_FAILURE);
         }
 
@@ -647,8 +640,8 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
         if (jsonSkipGC.isBool()) {
             m_skip_gravity_compensation = jsonSkipGC.asBool();
             if (m_skip_gravity_compensation) {
-                CMN_LOG_CLASS_INIT_WARNING << "Configure " << this->GetName()
-                                           << ": ignoring gravity compensation because skip_gravity_compensation is set to True" << std::endl;
+                this->Logger()->warn("Configure {}: ignoring gravity compensation because skip_gravity_compensation is set to True",
+                                     this->GetName());
             }
         }
 
@@ -669,12 +662,12 @@ void mtsIntuitiveResearchKitArm::Configure(const std::string & filename)
         }
 
     } catch (std::exception & e) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName() << ": parsing file \""
-                                 << filename << "\", got error: " << e.what() << std::endl;
+        this->Logger()->error("Configure {}: parsing file \"{}\", got error: {}",
+                              this->GetName(), filename, e.what());
         exit(EXIT_FAILURE);
     } catch (...) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName() << ": make sure the file \""
-                                 << filename << "\" is in JSON format" << std::endl;
+        this->Logger()->error("Configure {}: make sure the file \"{}\" is in JSON format",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 }
@@ -685,35 +678,30 @@ void mtsIntuitiveResearchKitArm::ConfigureDH(const Json::Value & jsonConfig,
 {
     // load base offset transform if any (without warning)
     if (!jsonConfig["base-offset"].isNull()) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                     << ": in " << filename
-                                     << ", the base offset rotation is deprecated, please use the arm's base frame instead"
-                                     << std::endl;
+            this->Logger()->error("ConfigureDH {}: in {}, the base offset rotation is deprecated, please use the arm's base frame instead",
+                                  this->GetName(), filename);
             exit(EXIT_FAILURE);
     }
 
     // load DH parameters
     const Json::Value jsonDH = jsonConfig["DH"];
     if (jsonDH.isNull()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                 << ": can find \"DH\" data in configuration file \""
-                                 << filename << "\"" << std::endl;
+        this->Logger()->error("ConfigureDH {}: can find \"DH\" data in configuration file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
     const auto kdl_chain = loadKDLChain(jsonDH);
     if (!kdl_chain.has_value()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                 << ": failed to load kinematics parameters from file \""
-                                 << filename << std::endl;
+        this->Logger()->error("ConfigureDH {}: failed to load kinematics parameters from file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
     const auto joint_config = loadJointConfig(jsonDH);
     if (!joint_config.has_value()) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                 << ": failed to load joint configuration parameters from file \""
-                                 << filename << std::endl;
+        this->Logger()->error("ConfigureDH {}: failed to load joint configuration parameters from file \"{}\"",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
     // update configuration joint from manipulator
@@ -737,9 +725,8 @@ void mtsIntuitiveResearchKitArm::ConfigureDH(const Json::Value & jsonConfig,
                                               coupling, m_coupling);
                 m_has_coupling = true;
             } catch (std::exception & e) {
-                CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                         << ": caught exception \"" << e.what() << "\" for coupling from \""
-                                         << filename << "\"" << std::endl;
+                this->Logger()->error("ConfigureDH {}: caught exception \"{}\" for coupling from \"{}\"",
+                                      this->GetName(), e.what(), filename);
                 exit(EXIT_FAILURE);
             }
         }
@@ -755,30 +742,25 @@ void mtsIntuitiveResearchKitArm::ConfigureDH(const std::string & filename)
 
         jsonStream.open(filename.c_str());
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName()
-                                     << ": failed to parse kinematic (DH) configuration file \""
-                                     << filename << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("ConfigureDH {}: failed to parse kinematic (DH) configuration file \"{}\"\n{}",
+                                  this->GetName(), filename, jsonReader.getFormattedErrorMessages());
             exit(EXIT_FAILURE);
         }
 
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConfigureDH: " << this->GetName()
-                                   << " using file \"" << filename << "\"" << std::endl
-                                   << "----> content of kinematic (GC) configuration file: " << std::endl
-                                   << jsonConfig << std::endl
-                                   << "<----" << std::endl;
+        this->Logger()->info("ConfigureDH: {} using file \"{}\"\n----> content of kinematic (GC) configuration file:\n{}\n<----",
+                             this->GetName(), filename, jsonConfig.toStyledString());
 
         if (!jsonConfig.isNull()) {
             ConfigureDH(jsonConfig, filename);
         }
 
     } catch (std::exception & e) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName() << ": parsing file \""
-                                 << filename << "\", got error: " << e.what() << std::endl;
+        this->Logger()->error("ConfigureDH {}: parsing file \"{}\", got error: {}",
+                              this->GetName(), filename, e.what());
         exit(EXIT_FAILURE);
     } catch (...) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureDH " << this->GetName() << ": make sure the file \""
-                                 << filename << "\" is in JSON format" << std::endl;
+        this->Logger()->error("ConfigureDH {}: make sure the file \"{}\" is in JSON format",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 }
@@ -828,7 +810,7 @@ void mtsIntuitiveResearchKitArm::Cleanup(void)
                     mtsIntuitiveResearchKit::Green200,
                     false, true);
 
-    CMN_LOG_CLASS_INIT_VERBOSE << GetName() << ": Cleanup" << std::endl;
+    this->Logger()->info("{}: Cleanup", GetName());
 }
 
 void mtsIntuitiveResearchKitArm::set_simulation_mode(const prmSimulationType & mode)
@@ -859,16 +841,16 @@ void mtsIntuitiveResearchKitArm::get_robot_data(void)
         }
         if (!(actuatorAmplifiersStatus.all())) {
             m_powered = false;
-            CMN_LOG_CLASS_RUN_ERROR << GetName() << ": get_robot_data:\n - Actuator amp status: "
-                                    << actuatorAmplifiersStatus.transpose() << std::endl;
+            this->Logger()->error("{}: get_robot_data:\n - Actuator amp status: {}",
+                                  GetName(), actuatorAmplifiersStatus.transpose());
             m_arm_interface->SendError(this->GetName() + ": detected power loss (actuators)");
             SetDesiredState("FAULT");
             return;
         }
         if (!(brakeAmplifiersStatus.all())) {
             m_powered = false;
-            CMN_LOG_CLASS_RUN_ERROR << GetName() << ": get_robot_data:\n - Brake amp status: "
-                                    << brakeAmplifiersStatus.transpose() << std::endl;
+            this->Logger()->error("{}: get_robot_data:\n - Brake amp status: {}",
+                                  GetName(), brakeAmplifiersStatus.transpose());
             m_arm_interface->SendError(this->GetName() + ": detected power loss (brakes)");
             SetDesiredState("FAULT");
             return;
@@ -883,8 +865,8 @@ void mtsIntuitiveResearchKitArm::get_robot_data(void)
         if (executionResult.IsOK()) {
             m_pid_measured_js.SetValid(true);
         } else {
-            CMN_LOG_CLASS_RUN_ERROR << GetName() << ": get_robot_data: call to PID.measured_js failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("{}: get_robot_data: call to PID.measured_js failed \"{}\"",
+                                  GetName(), executionResult);
             m_pid_measured_js.SetValid(false);
         }
 
@@ -893,8 +875,8 @@ void mtsIntuitiveResearchKitArm::get_robot_data(void)
         if (executionResult.IsOK()) {
             m_pid_setpoint_js.SetValid(true);
         } else {
-            CMN_LOG_CLASS_RUN_ERROR << GetName() << ": get_robot_data: call to PID.setpoint_js failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("{}: get_robot_data: call to PID.setpoint_js failed \"{}\"",
+                                  GetName(), executionResult);
             m_pid_setpoint_js.SetValid(false);
         }
 
@@ -1390,8 +1372,8 @@ void mtsIntuitiveResearchKitArm::RunHoming(void)
         } else {
             // time out
             if (StateTable.GetTic() > m_homing_timer + extraTime) {
-                CMN_LOG_CLASS_INIT_WARNING << GetName() << ": RunHoming: unable to reach home position, error in degrees is "
-                                           << m_trajectory_j.goal_error * cmn180_PI << std::endl;
+                this->Logger()->warn("{}: RunHoming: unable to reach home position, error in degrees is {}",
+                                     GetName(), m_trajectory_j.goal_error * cmn180_PI);
                 m_arm_interface->SendError(this->GetName() + ": unable to reach home position during calibration on pots");
                 SetDesiredState("FAULT");
             }
@@ -1834,9 +1816,8 @@ void mtsIntuitiveResearchKitArm::control_move_jp_on_stop(const bool goal_reached
 
 void mtsIntuitiveResearchKitArm::control_servo_cf_orientation_locked(void)
 {
-    CMN_LOG_CLASS_RUN_ERROR << GetName()
-                            << ": control_servo_cf_orientation_locked, this method should never be called, MTMs are the only arms able to lock orientation and the derived implementation of this method should be called"
-                            << std::endl;
+    this->Logger()->error("{}: control_servo_cf_orientation_locked, this method should never be called, MTMs are the only arms able to lock orientation and the derived implementation of this method should be called",
+                          GetName());
 }
 
 void mtsIntuitiveResearchKitArm::SetControlEffortActiveJoints(void)

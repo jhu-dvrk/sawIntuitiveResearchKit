@@ -103,7 +103,7 @@ dvrk::system_ROS::system_ROS(const std::string & name,
                 add_topics_teleop_ECM(teleop_name);
                 break;
             default:
-                CMN_LOG_CLASS_INIT_ERROR << " undefined teleop type" << std::endl;
+                this->Logger()->error("undefined teleop type");
                 exit(EXIT_FAILURE);
                 break;
             }
@@ -331,12 +331,12 @@ void dvrk::system_ROS::add_topics_system(const std::string & _name)
 
 void dvrk::system_ROS::add_topics_console(const std::string & _name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_console called for " << _name << std::endl;
+    this->Logger()->info("add_topics_console called for {}", _name);
     const std::string & interface_name = _name;
     const std::string ros_namespace = _name + "/";
     const auto console_iter = m_system->m_consoles.find(_name);
     if (console_iter == m_system->m_consoles.end()) {
-        CMN_LOG_CLASS_INIT_ERROR << "add_topics_console: can't find console " << _name << std::endl;
+        this->Logger()->error("add_topics_console: can't find console {}", _name);
         return;
     }
     const auto has_foot_pedal = [](const auto & cfg) {
@@ -441,7 +441,7 @@ void dvrk::system_ROS::add_topics_endoscope_focus(void)
 void dvrk::system_ROS::add_topics_IO(const double _publish_period_in_seconds,
                                      const bool _read_write)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_IO called" << std::endl;
+    this->Logger()->info("add_topics_IO called");
     mtsManagerLocal * component_manager = mtsManagerLocal::GetInstance();
     for (const auto & iter : m_system->m_IO_proxies) {
         const std::string & name = iter.first;
@@ -479,7 +479,7 @@ void dvrk::system_ROS::add_topics_IO(const double _publish_period_in_seconds,
 void dvrk::system_ROS::add_topics_PID(const double _publish_period_in_seconds,
                                       const bool _read_write)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_PID called" << std::endl;
+    this->Logger()->info("add_topics_PID called");
     mtsManagerLocal * component_manager = mtsManagerLocal::GetInstance();
     for (const auto & iter : m_system->m_arm_proxies) {
         const std::string & name = iter.first;
@@ -504,7 +504,7 @@ void dvrk::system_ROS::add_topics_PID(const double _publish_period_in_seconds,
 void dvrk::system_ROS::add_topics_ECM_IO(const std::string & _arm_name,
                                          const std::string & _IO_component_name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_ECM_IO called for " << _arm_name << std::endl;
+    this->Logger()->info("add_topics_ECM_IO called for {}", _arm_name);
     // known events and corresponding ros topic
     const auto events = std::list<std::string>({"arm_clutch", "SUJ_clutch"});
     for (const auto & event : events) {
@@ -520,7 +520,7 @@ void dvrk::system_ROS::add_topics_ECM_IO(const std::string & _arm_name,
 void dvrk::system_ROS::add_topics_PSM_IO(const std::string & _arm_name,
                                          const std::string & _IO_component_name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_PSM_IO called for " << _arm_name << std::endl;
+    this->Logger()->info("add_topics_PSM_IO called for {}", _arm_name);
     // known events and corresponding ros topic
     const auto events = std::list<std::string>({"arm_clutch", "SUJ_clutch", "adapter", "tool"});
     for (const auto & event : events) {
@@ -535,11 +535,11 @@ void dvrk::system_ROS::add_topics_PSM_IO(const std::string & _arm_name,
 
 void dvrk::system_ROS::add_topics_SUJ_voltages(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_SUJ_voltages called" << std::endl;
+    this->Logger()->info("add_topics_SUJ_voltages called");
     mtsManagerLocal * component_manager = mtsManagerLocal::GetInstance();
     mtsComponent * suj = component_manager->GetComponent("SUJ");
     if (!suj) {
-        CMN_LOG_CLASS_INIT_WARNING << "add_topics_SUJ_voltages: no SUJ on this console!  option -s ignored!" << std::endl;
+        this->Logger()->warn("add_topics_SUJ_voltages: no SUJ on this console!  option -s ignored!");
         return;
     }
 
@@ -585,7 +585,7 @@ void dvrk::system_ROS::add_topics_SUJ_voltages(void)
 
 void dvrk::system_ROS::add_topics_collector_factory(const std::string & _collector_factory_name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_collector_factory called" << std::endl;
+    this->Logger()->info("add_topics_collector_factory called");
     subscribers_bridge().AddSubscriberToCommandWrite<double, CISST_RAL_MSG(std_msgs, Float64)>
         (_collector_factory_name, "StartCollection",
          _collector_factory_name + "/start");
@@ -614,7 +614,7 @@ void dvrk::system_ROS::add_topics_collector_factory(const std::string & _collect
 
 void dvrk::system_ROS::add_topics_teleop_ECM(const std::string & _name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_teleop_ECM called for " << _name << std::endl;
+    this->Logger()->info("add_topics_teleop_ECM called for {}", _name);
     std::string ros_namespace = _name;
     cisst_ral::clean_namespace(ros_namespace);
     ros_namespace += "/";
@@ -647,7 +647,7 @@ void dvrk::system_ROS::add_topics_teleop_ECM(const std::string & _name)
 
 void dvrk::system_ROS::add_topics_teleop_PSM(const std::string & _name)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "add_topics_teleop_PSM for " << _name << " called" << std::endl;
+    this->Logger()->info("add_topics_teleop_PSM for {} called", _name);
     std::string ros_namespace = _name;
     cisst_ral::clean_namespace(ros_namespace);
     ros_namespace += "/";

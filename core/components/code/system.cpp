@@ -96,7 +96,7 @@ void dvrk::system::set_calibration_mode(const bool mode)
                 << " potentiometers." << std::endl
                 << "----------------------------------------------------";
         std::cerr << "system::" << message.str() << std::endl;
-        CMN_LOG_CLASS_INIT_WARNING << message.str() << std::endl;
+        this->Logger()->warn("{}", message.str());
     }
     for (auto IO_proxy : m_IO_proxies) {
         IO_proxy.second->set_calibration_mode(mode);
@@ -136,34 +136,28 @@ void dvrk::system::Configure(const std::string & filename,
     Json::Value json_config, json_value;
     Json::Reader json_reader;
     if (!json_reader.parse(json_stream, json_config)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to parse configuration" << std::endl
-                                 << "File: " << filename << std::endl << "Error(s):" << std::endl
-                                 << json_reader.getFormattedErrorMessages();
+        this->Logger()->error("Configure: failed to parse configuration\nFile: {}\nError(s):\n{}",
+                              filename, json_reader.getFormattedErrorMessages());
         exit(EXIT_FAILURE);
     }
 
     dvrk::apply_tool_overrides(json_config, tool_overrides);
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                               << " using file \"" << filename << "\"" << std::endl
-                               << "----> content of configuration file: " << std::endl
-                               << json_config << std::endl
-                               << "<----" << std::endl;
+    this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                         this->GetName(), filename, json_config.toStyledString());
 
     // id & version check
     const std::string id = json_config["$id"].asString();
     const std::string id_expected = "dvrk-system.schema.json";
     if (id != id_expected) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: file " << filename
-                                 << " has incorrect or missing $id, found \"" << id
-                                 << "\", expected \"" << id_expected << "\"" << std::endl;
+        this->Logger()->error("Configure: file {} has incorrect or missing $id, found \"{}\", expected \"{}\"",
+                              filename, id, id_expected);
         exit(EXIT_FAILURE);
     }
     const std::string version = json_config["$version"].asString();
     if (version != "1") {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: file " << filename
-                                 << " has incorrect or missing $version, found \"" << version
-                                 << "\", expected \"1\"" << std::endl;
+        this->Logger()->error("Configure: file {} has incorrect or missing $version, found \"{}\", expected \"1\"",
+                              filename, version);
         exit(EXIT_FAILURE);
     }
 
@@ -180,10 +174,8 @@ void dvrk::system::Configure(const std::string & filename,
     // Json parse and load values, will complain if a field with no
     // default is not provided (e.g. "name")
     cmnDataDeSerializeTextJSON(m_config, json_config);
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure, loaded:" << std::endl
-                               << "------>" << std::endl
-                               << cmnDataSerializeTextJSON(m_config) << std::endl
-                               << "<------" << std::endl;
+    this->Logger()->info("Configure, loaded:\n------>\n{}\n<------",
+                         cmnDataSerializeTextJSON(m_config));
 
     // add user defined path
     for (const auto & d : m_config.settings.path) {
@@ -193,7 +185,7 @@ void dvrk::system::Configure(const std::string & filename,
     // create all custom components and connections, i.e. dynamic loading and creation
     if (!m_config.component_manager.empty()) {
         if (!manager->ConfigureJSON(m_config.component_manager, m_config_path)) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to configure component-manager" << std::endl;
+            this->Logger()->error("Configure: failed to configure component-manager");
             exit(EXIT_FAILURE);
         }
     }
@@ -216,8 +208,8 @@ void dvrk::system::Configure(const std::string & filename,
             IO_proxy->post_configure();
             IO_proxy->set_calibration_mode(m_calibration_mode);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to configure IO "
-                                     << IO_config.name << ", IO already exists" << std::endl;
+            this->Logger()->error("Configure: failed to configure IO {}, IO already exists",
+                                  IO_config.name);
             exit(EXIT_FAILURE);
         }
     }
@@ -226,9 +218,8 @@ void dvrk::system::Configure(const std::string & filename,
     if (m_config.ISI_focus_controller.IO_file != "") {
         const auto focus_IO_file = this->find_file(m_config.ISI_focus_controller.IO_file);
         if (focus_IO_file == "") {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to find focus controller IO file "
-                                     << m_config.ISI_focus_controller.IO_file << " for focus controller: "
-                                     << m_config.ISI_focus_controller.name << std::endl;
+            this->Logger()->error("Configure: failed to find focus controller IO file {} for focus controller: {}",
+                                  m_config.ISI_focus_controller.IO_file, m_config.ISI_focus_controller.name);
             exit(EXIT_FAILURE);
         }
         m_ISI_focus_controller = std::make_unique<mtsDaVinciEndoscopeFocus>(m_config.ISI_focus_controller.name);
@@ -244,8 +235,8 @@ void dvrk::system::Configure(const std::string & filename,
             m_arm_proxies[arm_config.name] = arm_proxy;
             arm_proxy->post_configure();
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to configure arm "
-                                     << arm_config.name << ", arm already exists" << std::endl;
+            this->Logger()->error("Configure: failed to configure arm {}, arm already exists",
+                                  arm_config.name);
             exit(EXIT_FAILURE);
         }
     }
@@ -259,8 +250,8 @@ void dvrk::system::Configure(const std::string & filename,
             m_consoles[console_config.name] = console;
             console->post_configure();
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to configure console "
-                                     << console_config.name << ", console already exists" << std::endl;
+            this->Logger()->error("Configure: failed to configure console {}, console already exists",
+                                  console_config.name);
             exit(EXIT_FAILURE);
         }
     }
@@ -314,9 +305,8 @@ void dvrk::system::Configure(const std::string & filename,
         Json::Value jsonConfig;
         Json::Reader jsonReader;
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to parse SUJ configuration file \""
-                                     << m_SUJ->m_arm_configuration_file << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("Configure: failed to parse SUJ configuration file \"{}\"\n{}",
+                                  m_SUJ->m_arm_configuration_file, jsonReader.getFormattedErrorMessages());
             exit(EXIT_FAILURE);
         }
         const Json::Value jsonArms = jsonConfig["arms"];
@@ -340,14 +330,14 @@ void dvrk::system::Configure(const std::string & filename,
                     auto io_iter = m_IO_proxies.find(arm_proxy->m_IO_component_name);
                     if (io_iter != m_IO_proxies.end()) {
                         auto & IO_proxy = io_iter->second;
-                        CMN_LOG_CLASS_INIT_VERBOSE << "Configure: configuring IO component \"" << arm_proxy->m_IO_component_name
-                                                   << "\" with SUJ-Si file \"" << full_path << "\"" << std::endl;
+                        this->Logger()->info("Configure: configuring IO component \"{}\" with SUJ-Si file \"{}\"",
+                                             arm_proxy->m_IO_component_name, full_path);
                         IO_proxy->configure(full_path);
                     }
                 }
             } else {
-                CMN_LOG_CLASS_INIT_WARNING << "Configure: SUJ-Si IO configuration file \"" << sujSiFileName
-                                           << "\" not found. Skipping IO configuration for " << name << "." << std::endl;
+                this->Logger()->warn("Configure: SUJ-Si IO configuration file \"{}\" not found. Skipping IO configuration for {}.",
+                                     sujSiFileName, name);
             }
         }
     }
@@ -406,8 +396,8 @@ void dvrk::system::Configure(const std::string & filename,
             }
         }
         // log and start
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure, create embedded Python (IRE task) with: "
-                                   << _ire_cmd << std::endl;
+        this->Logger()->info("Configure, create embedded Python (IRE task) with: {}",
+                             _ire_cmd);
         m_IRE_component = std::make_unique<ireTask>("IRE", IRE_ShellFromString(m_IRE_shell), _ire_cmd);
         cmnObjectRegister::Register("component_manager", manager);
         manager->AddComponent(m_IRE_component.get());
@@ -511,7 +501,7 @@ void dvrk::system::Cleanup(void)
         }
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 
@@ -527,7 +517,7 @@ bool dvrk::system::add_IO_interfaces(std::shared_ptr<dvrk::IO_proxy> _IO)
         m_connections.Add(this->GetName(), _IO->m_name,
                           _IO->m_name, "Configuration");
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "add_IO_interfaces: failed to create IO required interface" << std::endl;
+        this->Logger()->error("add_IO_interfaces: failed to create IO required interface");
         return false;
     }
     return true;
@@ -548,8 +538,8 @@ bool dvrk::system::add_arm_interfaces(std::shared_ptr<dvrk::arm_proxy> _arm)
             m_connections.Add(this->GetName(), interface_IO_name,
                               _arm->m_IO_component_name, _arm->m_config->name_on_IO);
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "add_arm_interfaces: failed to add IO interface for arm \""
-                                     << _arm->m_name << "\"" << std::endl;
+            this->Logger()->error("add_arm_interfaces: failed to add IO interface for arm \"{}\"",
+                                  _arm->m_name);
             return false;
         }
         // is the arm is a PSM, since it has an IO, it also has a
@@ -565,8 +555,8 @@ bool dvrk::system::add_arm_interfaces(std::shared_ptr<dvrk::arm_proxy> _arm)
                 m_connections.Add(this->GetName(), interface_IO_Dallas_name,
                                   _arm->m_IO_component_name, _arm->m_config->name_on_IO + "_dallas");
             } else {
-                CMN_LOG_CLASS_INIT_ERROR << "AddArmInterfaces: failed to add IO Dallas interface for arm \""
-                                         << _arm->m_name << "\"" << std::endl;
+                this->Logger()->error("AddArmInterfaces: failed to add IO Dallas interface for arm \"{}\"",
+                                      _arm->m_name);
                 return false;
             }
         }
@@ -584,8 +574,8 @@ bool dvrk::system::add_arm_interfaces(std::shared_ptr<dvrk::arm_proxy> _arm)
             m_connections.Add(this->GetName(), interface_PID_name,
                               _arm->m_name + "_PID", "Controller");
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "add_arm_interfaces: failed to add PID interface for arm \""
-                                     << _arm->m_name << "\"" << std::endl;
+            this->Logger()->error("add_arm_interfaces: failed to add PID interface for arm \"{}\"",
+                                  _arm->m_name);
             return false;
         }
     }
@@ -607,8 +597,8 @@ bool dvrk::system::add_arm_interfaces(std::shared_ptr<dvrk::arm_proxy> _arm)
         m_connections.Add(this->GetName(), interface_arm_name,
                           _arm->m_arm_component_name, _arm->m_arm_interface_name);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "add_arm_interfaces: failed to add Main interface for arm \""
-                                 << _arm->m_name << "\"" << std::endl;
+        this->Logger()->error("add_arm_interfaces: failed to add Main interface for arm \"{}\"",
+                              _arm->m_name);
         return false;
     }
     return true;
@@ -674,8 +664,8 @@ bool dvrk::system::add_console_interfaces(std::shared_ptr<dvrk::console> _consol
         itf->AddEventWrite(_console->events.teleop_unselected,
                            "teleop_unselected", std::string());
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "add_console_interfaces: failed to add interface for console \""
-                                 << _console->m_name << "\"" << std::endl;
+        this->Logger()->error("add_console_interfaces: failed to add interface for console \"{}\"",
+                              _console->m_name);
         return false;
     }
 
@@ -689,8 +679,8 @@ bool dvrk::system::add_console_interfaces(std::shared_ptr<dvrk::console> _consol
         m_connections.Add(this->GetName(), _console->m_name,
                           this->GetName(), _console->m_name + "_required");
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "add_console_interfaces: failed to add required interface for \""
-                                 << _console->m_name << "\"" << std::endl;
+        this->Logger()->error("add_console_interfaces: failed to add required interface for \"{}\"",
+                              _console->m_name);
         return false;
     }
 
@@ -704,10 +694,8 @@ bool dvrk::system::add_console_interfaces(std::shared_ptr<dvrk::console> _consol
         auto * itf = AddInterfaceRequired(_console->m_name + "/required_" + pedal_name,
                                           required_type);
         if (!itf) {
-            CMN_LOG_CLASS_INIT_ERROR << "add_console_interfaces: failed to add "
-                                     << (required_type == MTS_OPTIONAL ? "optional " : "")
-                                     << pedal_name << " required interface for console \""
-                                     << _console->m_name << "\"" << std::endl;
+            this->Logger()->error("add_console_interfaces: failed to add {}{} required interface for console \"{}\"",
+                                  (required_type == MTS_OPTIONAL ? "optional " : ""), pedal_name, _console->m_name);
             return false;
         }
         itf->AddEventHandlerWrite(handler, _console.get(), "Button");
@@ -732,9 +720,8 @@ bool dvrk::system::add_console_interfaces(std::shared_ptr<dvrk::console> _consol
         }
         auto * itf = this->AddInterfaceProvided(_console->m_name + "/" + pedal_name);
         if (!itf) {
-            CMN_LOG_CLASS_INIT_ERROR << "add_console_interfaces: failed to add "
-                                     << pedal_name << " provided interface for console \""
-                                     << _console->m_name << "\"" << std::endl;
+            this->Logger()->error("add_console_interfaces: failed to add {} provided interface for console \"{}\"",
+                                  pedal_name, _console->m_name);
             return false;
         }
         itf->AddEventWrite(event, "Button", prmEventButton());
@@ -805,8 +792,8 @@ bool dvrk::system::add_teleop_interfaces(std::shared_ptr<dvrk::teleop_proxy> _te
         itf->AddEventHandlerWrite(&system::warning_event_handler, this, "warning");
         itf->AddEventHandlerWrite(&system::status_event_handler, this, "status");
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "add_teleop_interfaces: failed to add main interface for teleop \""
-                                 << _teleop_proxy->m_name << "\"" << std::endl;
+        this->Logger()->error("add_teleop_interfaces: failed to add main interface for teleop \"{}\"",
+                              _teleop_proxy->m_name);
         return false;
     }
     return true;
@@ -818,23 +805,21 @@ void dvrk::system::configure_IO(const dvrk::IO_configuration & _IO_config)
     // registered?
     auto iter = m_IO_proxies.find(_IO_config.IO);
     if (iter == m_IO_proxies.end()) {
-        CMN_LOG_INIT_ERROR << "system::configure_IO for \""
-                           << _IO_config.name << "\", \""
-                           << _IO_config.IO << "\" is not defined in \"IOs\"" << std::endl;
+        cmnLog::Logger()->error("system::configure_IO for \"{}\", \"{}\" is not defined in \"IOs\"",
+                                _IO_config.name, _IO_config.IO);
         exit(EXIT_FAILURE);
     }
     // locate file
     if (_IO_config.IO_file == "") {
-        CMN_LOG_INIT_ERROR << "system::configure_IO for \""
-                           << _IO_config.name << "\", IO_file is not defined" << std::endl;
+        cmnLog::Logger()->error("system::configure_IO for \"{}\", IO_file is not defined",
+                                _IO_config.name);
 
         exit(EXIT_FAILURE);
     }
     const std::string full_file = find_file( _IO_config.IO_file);
     if (full_file == "") {
-        CMN_LOG_INIT_ERROR << "system::configure_IO for \""
-                           << _IO_config.name << "\", \""
-                           << _IO_config.IO_file << "\" not found" << std::endl;
+        cmnLog::Logger()->error("system::configure_IO for \"{}\", \"{}\" not found",
+                                _IO_config.name, _IO_config.IO_file);
 
         exit(EXIT_FAILURE);
     }
@@ -878,9 +863,8 @@ bool dvrk::system::Connect(void)
             if (arm_proxy->m_config->native_or_derived_PSM() || arm_proxy->m_config->native_or_derived_ECM()) {
                 if (!component_manager->Connect("SUJ", name + "IO",
                                                 arm_proxy->m_IO_component_name, name + "_SUJ_Si")) {
-                    CMN_LOG_CLASS_INIT_ERROR << "Connect: failed to connect component SUJ required interface "
-                                             << name << "IO to " << arm_proxy->m_IO_component_name
-                                             << " provided interface " << name << "_SUJ_Si" << std::endl;
+                    this->Logger()->error("Connect: failed to connect component SUJ required interface {}IO to {} provided interface {}_SUJ_Si",
+                                          name, arm_proxy->m_IO_component_name, name);
                     return false;
                 }
             }

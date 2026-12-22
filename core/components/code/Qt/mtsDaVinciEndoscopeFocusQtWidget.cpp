@@ -42,7 +42,7 @@ mtsDaVinciEndoscopeFocusQtWidget::mtsDaVinciEndoscopeFocusQtWidget(const std::st
 
 void mtsDaVinciEndoscopeFocusQtWidget::Configure(const std::string &filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void mtsDaVinciEndoscopeFocusQtWidget::Startup(void)
@@ -56,7 +56,7 @@ void mtsDaVinciEndoscopeFocusQtWidget::Startup(void)
 void mtsDaVinciEndoscopeFocusQtWidget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 void mtsDaVinciEndoscopeFocusQtWidget::SlotLock(void)

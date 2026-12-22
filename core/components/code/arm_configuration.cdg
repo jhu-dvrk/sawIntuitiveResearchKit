@@ -40,8 +40,7 @@ class {
 
         inline dvrk::generation generation(void) const {
             if (m_generation == dvrk::GENERATION_UNDEFINED) {
-                CMN_LOG_INIT_ERROR << "dvrk::arm_configuration: trying to access generation before it is set"
-                                   << std::endl;
+                cmnLog::Logger()->error("dvrk::arm_configuration: trying to access generation before it is set");
                 exit(EXIT_FAILURE);
             }
             return m_generation;

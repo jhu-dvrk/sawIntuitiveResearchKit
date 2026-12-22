@@ -60,7 +60,7 @@ void robManipulatorGeneric::internalForwardKinematics(
     q_input.data = joint_positions;
     int err = fk_solver.JntToCart(q_input, pose, segments);
     if (err < 0) {
-        CMN_LOG_RUN_ERROR << "robManipulatorGeneric::internalForwardKinematics: " << std::string(fk_solver.strError(err)) << std::endl;
+        cmnLog::Logger()->error("robManipulatorGeneric::internalForwardKinematics: {}", fk_solver.strError(err));
     }
 
     output_pose.linear() = fromKDL(pose.M);

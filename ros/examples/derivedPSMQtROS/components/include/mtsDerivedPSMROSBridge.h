@@ -11,7 +11,7 @@
 
 class mtsDerivedPSMROSBridge: public mts_ros_crtk_bridge_provided
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 public:
     mtsDerivedPSMROSBridge(const std::string & _component_name,
                            cisst_ral::node_ptr_t _node_handle,

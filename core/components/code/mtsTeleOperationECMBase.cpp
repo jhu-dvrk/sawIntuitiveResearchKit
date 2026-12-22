@@ -140,15 +140,13 @@ void mtsTeleOperationECMBase::Configure(const std::string & filename)
     Json::Value jsonConfig;
     Json::Reader jsonReader;
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to parse configuration\n"
-                                 << jsonReader.getFormattedErrorMessages();
+        this->Logger()->error("Configure: failed to parse configuration\n{}",
+                              jsonReader.getFormattedErrorMessages());
         return;
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                               << " using file \"" << filename << "\"" << std::endl
-                               << "== content:" << std::endl << jsonConfig << std::endl
-                               << "==" << std::endl;
+    this->Logger()->info("Configure: {} using file \"{}\"\n== content:\n{}\n==",
+                         this->GetName(), filename, jsonConfig.toStyledString());
 
     this->Configure(jsonConfig);
 }
@@ -160,8 +158,8 @@ void mtsTeleOperationECMBase::Configure(const Json::Value & _json_config)
     try {
         m_config.DeSerializeTextJSON(json_config);
     } catch (std::exception & std_error) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to deserialize configuration: "
-                                 << std_error.what() << std::endl;
+        this->Logger()->error("Configure: failed to deserialize configuration: {}",
+                              std_error.what());
         return;
     }
 
@@ -172,7 +170,7 @@ void mtsTeleOperationECMBase::Configure(const Json::Value & _json_config)
 
 void mtsTeleOperationECMBase::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Startup" << std::endl;
+    this->Logger()->info("Startup");
     mConfigurationStateTable->Advance();
     ConfigurationEvents.scale(m_config.scale);
     SetDesiredState("DISABLED");
@@ -196,7 +194,7 @@ void mtsTeleOperationECMBase::Run(void)
 
 void mtsTeleOperationECMBase::Cleanup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 void mtsTeleOperationECMBase::StateChanged(void)
@@ -213,8 +211,8 @@ void mtsTeleOperationECMBase::RunAllStates(void)
     // get ECM Cartesian position for GUI / teleop
     executionResult = mECM.measured_cp(mECM.m_measured_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to ECM.measured_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to ECM.measured_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from ECM");
         mTeleopState.SetDesiredState("DISABLED");
     }

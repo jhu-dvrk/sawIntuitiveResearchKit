@@ -1,5 +1,5 @@
 #include <cisstCommon/cmnJointType.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstParameterTypes/prmConfigurationJoint.h>
 #include <cisstRobot/kdl_utilities.h>
 #include <cisstRobot/robLinkDynamics.h>
@@ -170,8 +170,7 @@ std::optional<prmConfigurationJoint> loadJointConfig(const Json::Value& config)
     const Json::Value links =
         config["joints"].isNull() ? config["links"] : config["joints"];
     if (links.isNull()) {
-        CMN_LOG_INIT_ERROR
-            << "Joint config must contain \"links\" or \"joints\"" << std::endl;
+        cmnLog::Logger()->error("Joint config must contain \"links\" or \"joints\"");
         return {};
     }
 
@@ -189,8 +188,7 @@ std::optional<prmConfigurationJoint> loadJointConfig(const Json::Value& config)
     for (Json::ArrayIndex idx = 0; idx < links.size(); idx++) {
         const Json::Value link = links[idx];
         if (link.isNull() || !link.isObject()) {
-            CMN_LOG_INIT_ERROR << "Joint config: at index" << idx
-                               << " is not an object" << std::endl;
+            cmnLog::Logger()->error("Joint config: at index {} is not an object", idx);
             return {};
         }
 
@@ -198,9 +196,7 @@ std::optional<prmConfigurationJoint> loadJointConfig(const Json::Value& config)
         const auto joint_type =
             robLinkKinematics::jointTypeFromString(joint_type_name);
         if (!joint_type.has_value()) {
-            CMN_LOG_INIT_ERROR
-                << "Joint config: unknown/unsupported joint type "
-                << joint_type_name << std::endl;
+            cmnLog::Logger()->error("Joint config: unknown/unsupported joint type {}", joint_type_name);
             return {};
         }
 
@@ -221,17 +217,15 @@ std::optional<KDL::Chain> loadKDLChain(const Json::Value& config)
 {
     const std::string convention = config.get("convention", "").asString();
     if (!convention.empty() && convention != "modified" && convention != "standard") {
-        CMN_LOG_INIT_ERROR << "Unsupported kinematic convention (must be "
-                              "\"modified\" or \"standard\"): \""
-                           << convention << "\"" << std::endl;
+        cmnLog::Logger()->error("Unsupported kinematic convention (must be \"modified\" or \"standard\"): \"{}\"",
+                                convention);
         return {};
     }
 
     const Json::Value links =
         config["joints"].isNull() ? config["links"] : config["joints"];
     if (links.isNull()) {
-        CMN_LOG_INIT_ERROR
-            << "Joint config must contain \"links\" or \"joints\"" << std::endl;
+        cmnLog::Logger()->error("Joint config must contain \"links\" or \"joints\"");
         return {};
     }
 
@@ -241,8 +235,7 @@ std::optional<KDL::Chain> loadKDLChain(const Json::Value& config)
     for (Json::ArrayIndex idx = 0; idx < links.size(); idx++) {
         const Json::Value link = links[idx];
         if (link.isNull() || !link.isObject()) {
-            CMN_LOG_INIT_ERROR << "Kinematic chain: link at index" << idx
-                               << " is not an object" << std::endl;
+            cmnLog::Logger()->error("Kinematic chain: link at index {} is not an object", idx);
             return {};
         }
         const std::string link_convention = link.get("convention", convention).asString();
@@ -251,9 +244,7 @@ std::optional<KDL::Chain> loadKDLChain(const Json::Value& config)
         if (link_convention == "modified") {
             const auto value = robModifiedDH::Read(link);
             if (!value.has_value()) {
-                CMN_LOG_INIT_ERROR
-                    << "Kinematic chain: error in link kinematics at index"
-                    << idx << std::endl;
+                cmnLog::Logger()->error("Kinematic chain: error in link kinematics at index {}", idx);
                 return {};
             }
 
@@ -261,25 +252,20 @@ std::optional<KDL::Chain> loadKDLChain(const Json::Value& config)
         } else if (link_convention == "standard") {
             const auto value = robStandardDH::Read(link);
             if (!value.has_value()) {
-                CMN_LOG_INIT_ERROR
-                    << "Kinematic chain: error in link kinematics at index"
-                    << idx << std::endl;
+                cmnLog::Logger()->error("Kinematic chain: error in link kinematics at index {}", idx);
                 return {};
             }
 
             kinematics = std::make_unique<robStandardDH>(*value);
         } else {
-            CMN_LOG_INIT_ERROR << "Unsupported kinematic convention (must be "
-                                  "\"modified\" or \"standard\"): \""
-                               << link_convention << "\"" << std::endl;
+            cmnLog::Logger()->error("Unsupported kinematic convention (must be \"modified\" or \"standard\"): \"{}\"",
+                                    link_convention);
             return {};
         }
 
         const auto dynamics = robLinkDynamics::Read(link);
         if (!dynamics.has_value()) {
-            CMN_LOG_INIT_ERROR
-                << "Kinematic chain: error in link dynamics at index" << idx
-                << std::endl;
+            cmnLog::Logger()->error("Kinematic chain: error in link dynamics at index {}", idx);
             return {};
         }
 

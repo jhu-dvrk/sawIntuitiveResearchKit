@@ -54,7 +54,7 @@ void mtsDerivedPSMQtWidget::Init(void)
 
 void mtsDerivedPSMQtWidget::Configure(const std::string &filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void mtsDerivedPSMQtWidget::Startup(void)
@@ -69,7 +69,7 @@ void mtsDerivedPSMQtWidget::Startup(void)
 void mtsDerivedPSMQtWidget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 void mtsDerivedPSMQtWidget::timerEvent(QTimerEvent * CMN_UNUSED(event))

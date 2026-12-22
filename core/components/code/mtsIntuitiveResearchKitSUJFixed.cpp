@@ -192,18 +192,13 @@ void mtsIntuitiveResearchKitSUJFixed::Configure(const std::string & filename)
     Json::Value jsonConfig;
     Json::Reader jsonReader;
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure "<< this->GetName()
-                                 << ": failed to parse configuration file \""
-                                 << filename << "\"\n"
-                                 << jsonReader.getFormattedErrorMessages();
+        this->Logger()->error("Configure {}: failed to parse configuration file \"{}\"\n{}",
+                              this->GetName(), filename, jsonReader.getFormattedErrorMessages());
         exit(EXIT_FAILURE);
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                               << " using file \"" << filename << "\"" << std::endl
-                               << "----> content of configuration file: " << std::endl
-                               << jsonConfig << std::endl
-                               << "<----" << std::endl;
+    this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                         this->GetName(), filename, jsonConfig.toStyledString());
 
     // base component configuration
     mtsComponent::ConfigureJSON(jsonConfig);
@@ -214,13 +209,13 @@ void mtsIntuitiveResearchKitSUJFixed::Configure(const std::string & filename)
     const Json::Value jsonReferenceArm = jsonConfig["reference-arm"];
     if (!jsonReferenceArm.isNull()) {
         reference_sarm_name = jsonReferenceArm.asString();
-        CMN_LOG_CLASS_INIT_WARNING << "Configure: \"reference-arm\" is user defined.  This should only happen if you are using a PSM to hold a camera.  Most users shouldn't define \"reference-arm\".  If undefined, all arm cartesian positions will be defined with respect to the ECM" << std::endl;
+        this->Logger()->warn("Configure: \"reference-arm\" is user defined.  This should only happen if you are using a PSM to hold a camera.  Most users shouldn't define \"reference-arm\".  If undefined, all arm cartesian positions will be defined with respect to the ECM");
     }
 
     // find all arms, there should be 4 of them
     const Json::Value jsonArms = jsonConfig["arms"];
     if (jsonArms.size() != 4) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to find 4 SUJ arms" << std::endl;
+        this->Logger()->error("Configure: failed to find 4 SUJ arms");
         exit(EXIT_FAILURE);
     }
 
@@ -229,9 +224,8 @@ void mtsIntuitiveResearchKitSUJFixed::Configure(const std::string & filename)
         Json::Value jsonArm = jsonArms[index];
         std::string name = jsonArm["name"].asString();
         if (!((name == "ECM") || (name == "PSM1") || (name == "PSM2") || (name == "PSM3"))) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: incorrect arm name for SUJ \""
-                                     << name << "\", must be one of \"PSM1\", \"PSM2\", \"PSM3\" or \"ECM\""
-                                     << std::endl;
+            this->Logger()->error("Configure: incorrect arm name for SUJ \"{}\", must be one of \"PSM1\", \"PSM2\", \"PSM3\" or \"ECM\"",
+                                  name);
             exit(EXIT_FAILURE);
         }
 
@@ -264,16 +258,15 @@ void mtsIntuitiveResearchKitSUJFixed::Configure(const std::string & filename)
             try {
                 cmnDataJSON<Eigen::Isometry3d>::DeSerializeText(transform, json_cp);
             } catch (std::exception & e) {
-                CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                         << ": caught exception \"" << e.what() << " for "
-                                         << name << " measured_cp" << std::endl;
+                this->Logger()->error("Configure {}: caught exception \"{} for {} measured_cp",
+                                      this->GetName(), e.what(), name);
                 exit(EXIT_FAILURE);
             }
             sarm->m_local_measured_cp.Position() = transform;
             sarm->m_local_measured_cp.SetValid(true);
         } else {
-            CMN_LOG_CLASS_INIT_WARNING << "Configure: failed to load \"measured_cp\" for \""
-                                       << name << "\"" << std::endl;
+            this->Logger()->warn("Configure: failed to load \"measured_cp\" for \"{}\"",
+                                 name);
             sarm->m_local_measured_cp.SetValid(false);
         }
     }
@@ -477,11 +470,11 @@ void mtsIntuitiveResearchKitSUJFixed::state_command(const std::string & command)
                 return;
             }
             if (command == "pause") {
-                std::cerr << CMN_LOG_DETAILS << " not implemented yet" << std::endl;
+                this->Logger()->error("not implemented yet");
                 return;
             }
             if (command == "resume") {
-                std::cerr << CMN_LOG_DETAILS << " not implemented yet" << std::endl;
+                this->Logger()->error("not implemented yet");
                 return;
             }
         } else {

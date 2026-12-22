@@ -21,7 +21,7 @@ namespace dvrk {
 
     class CISST_EXPORT system_Qt: public cmnGenericObject
     {
-        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
     public:
         system_Qt(void);

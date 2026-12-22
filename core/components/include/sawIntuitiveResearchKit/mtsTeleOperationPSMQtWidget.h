@@ -25,7 +25,7 @@ class QTextEdit;
 class CISST_EXPORT mtsTeleOperationPSMQtWidget: public QWidget, public mtsComponent
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsTeleOperationPSMQtWidget(const std::string & componentName, double periodInSeconds = 50.0 * cmn_ms);

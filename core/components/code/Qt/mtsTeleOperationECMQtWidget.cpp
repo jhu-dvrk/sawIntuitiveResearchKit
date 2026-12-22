@@ -68,7 +68,7 @@ mtsTeleOperationECMQtWidget::mtsTeleOperationECMQtWidget(const std::string & com
 
 void mtsTeleOperationECMQtWidget::Configure(const std::string &filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 void mtsTeleOperationECMQtWidget::Startup(void)
@@ -86,7 +86,7 @@ void mtsTeleOperationECMQtWidget::Startup(void)
 void mtsTeleOperationECMQtWidget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 void mtsTeleOperationECMQtWidget::closeEvent(QCloseEvent * event)

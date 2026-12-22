@@ -11,7 +11,7 @@
 
 class dvrk_mtm_from_ros: public dvrk_arm_from_ros
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     typedef mtsROSBridge BaseType;

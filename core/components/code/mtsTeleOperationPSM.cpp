@@ -238,18 +238,13 @@ void mtsTeleOperationPSM::Configure(const std::string & filename)
 
     jsonStream.open(filename.c_str());
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                 << ": failed to parse configuration file \""
-                                 << filename << "\"\n"
-                                 << jsonReader.getFormattedErrorMessages();
+        this->Logger()->error("Configure {}: failed to parse configuration file \"{}\"\n{}",
+                              this->GetName(), filename, jsonReader.getFormattedErrorMessages());
         exit(EXIT_FAILURE);
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                               << " using file \"" << filename << "\"" << std::endl
-                               << "----> content of configuration file: " << std::endl
-                               << jsonConfig << std::endl
-                               << "<----" << std::endl;
+    this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                         this->GetName(), filename, jsonConfig.toStyledString());
 
     // base component configuration
     mtsComponent::ConfigureJSON(jsonConfig);
@@ -267,50 +262,48 @@ void mtsTeleOperationPSM::Configure(const Json::Value & _json_config)
     mtsComponent::ConfigureJSON(_json_config);
 
     cmnDataDeSerializeTextJSON(m_config, _json_config);
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure, loaded:" << std::endl
-                               << "------>" << std::endl
-                               << cmnDataSerializeTextJSON(m_config) << std::endl
-                               << "<------" << std::endl;
+    this->Logger()->info("Configure, loaded:\n------>\n{}\n<------",
+                         cmnDataSerializeTextJSON(m_config));
 
     // post config checks
     if (m_config.start_orientation_tolerance < 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"start_orientation_tolerance\" must be a positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"start_orientation_tolerance\" must be a positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.start_gripper_threshold < 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"start_gripper_threshold\" must be a positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"start_gripper_threshold\" must be a positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.start_roll_threshold < 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"start_roll_threshold\" must be a positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"start_roll_threshold\" must be a positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.align_MTM && !m_config.MTM_is_haptic) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"align_MTM\" cannot be true when \"MTM_is_haptic\" is false" << std::endl;
+            this->Logger()->error("Configure {}: \"align_MTM\" cannot be true when \"MTM_is_haptic\" is false",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.scale <= 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"scale\" must be a strictly positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"scale\" must be a strictly positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.jaw_rate <= 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"jaw_rate\" must be a strictly positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"jaw_rate\" must be a strictly positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.jaw_rate_after_clutch <= 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                     << ": \"jaw_rate_after_clutch\" must be a strictly positive number" << std::endl;
+            this->Logger()->error("Configure {}: \"jaw_rate_after_clutch\" must be a strictly positive number",
+                                  this->GetName());
             exit(EXIT_FAILURE);
     }
     if (m_config.gripper_scaling.max == m_config.gripper_scaling.zero) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                 << ": \"gripper_scaling\", \"zero\" and \"max\" must be different" << std::endl;
+        this->Logger()->error("Configure {}: \"gripper_scaling\", \"zero\" and \"max\" must be different",
+                              this->GetName());
         exit(EXIT_FAILURE);
     }
 }
@@ -318,7 +311,7 @@ void mtsTeleOperationPSM::Configure(const Json::Value & _json_config)
 
 void mtsTeleOperationPSM::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Startup" << std::endl;
+    this->Logger()->info("Startup");
     bool valid = true;
 
     if (!mMTM.measured_cp.IsValid()) {
@@ -389,7 +382,7 @@ void mtsTeleOperationPSM::Run(void)
 
 void mtsTeleOperationPSM::Cleanup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 
@@ -612,16 +605,16 @@ void mtsTeleOperationPSM::RunAllStates(void)
     // get MTM Cartesian position
     executionResult = mMTM.measured_cp(mMTM.m_measured_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTM.measured_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to MTM.measured_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from MTM");
         mTeleopState.SetDesiredState("DISABLED");
     }
     if (m_config.use_MTM_linear_velocity || m_config.use_MTM_angular_velocity) {
         executionResult = mMTM.measured_cv(mMTM.m_measured_cv);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTM.measured_cv failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to MTM.measured_cv failed \"{}\"",
+                                  executionResult);
             mInterface->SendError(this->GetName() + ": unable to get cartesian velocity from MTM");
             mTeleopState.SetDesiredState("DISABLED");
         }
@@ -630,8 +623,8 @@ void mtsTeleOperationPSM::RunAllStates(void)
     if (m_config.MTM_is_haptic && mMTM.setpoint_cp.IsValid()) {
         executionResult = mMTM.setpoint_cp(mMTM.m_setpoint_cp);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTM.setpoint_cp failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to MTM.setpoint_cp failed \"{}\"",
+                                  executionResult);
         }
     } else {
         // TODO: What if setpoint_cp is not valid? Now that we have made it optional
@@ -640,8 +633,8 @@ void mtsTeleOperationPSM::RunAllStates(void)
     // get PSM Cartesian position
     executionResult = mPSM.setpoint_cp(mPSM.m_setpoint_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to PSM.setpoint_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to PSM.setpoint_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from PSM");
         mTeleopState.SetDesiredState("DISABLED");
     }
@@ -650,8 +643,8 @@ void mtsTeleOperationPSM::RunAllStates(void)
     if (mBaseFrame.measured_cp.IsValid()) {
         executionResult = mBaseFrame.measured_cp(mBaseFrame.m_measured_cp);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to m_base_frame.measured_cp failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to m_base_frame.measured_cp failed \"{}\"",
+                                  executionResult);
             mInterface->SendError(this->GetName() + ": unable to get cartesian position from base frame");
             mTeleopState.SetDesiredState("DISABLED");
         }

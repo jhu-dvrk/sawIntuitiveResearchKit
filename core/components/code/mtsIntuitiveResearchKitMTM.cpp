@@ -143,9 +143,8 @@ void mtsIntuitiveResearchKitMTM::PreConfigure(const Json::Value & jsonConfig,
     if (!jsonPlatformGain.isNull()) {
         const auto gain = jsonPlatformGain.asDouble();
         if ((gain < 0.0) || (gain > 1.0)) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                     << " platform_gain must be between 0 and 1, found: "
-                                     << gain << std::endl;
+            this->Logger()->error("Configure: {} platform_gain must be between 0 and 1, found: {}",
+                                  this->GetName(), gain);
             exit(EXIT_FAILURE);
         } else {
             m_platform_gain = gain;
@@ -157,9 +156,8 @@ void mtsIntuitiveResearchKitMTM::PreConfigure(const Json::Value & jsonConfig,
     if (!jsonGripperEventDebounce.isNull()) {
         const auto debounce = jsonGripperEventDebounce.asDouble();
         if (debounce < 0.0) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                     << " gripper_events_debounce must be greater or equal to 0, found: "
-                                     << debounce << std::endl;
+            this->Logger()->error("Configure: {} gripper_events_debounce must be greater or equal to 0, found: {}",
+                                  this->GetName(), debounce);
             exit(EXIT_FAILURE);
         } else {
             gripper_events.debounce_threshold = debounce;
@@ -188,9 +186,8 @@ void mtsIntuitiveResearchKitMTM::PreConfigure(const Json::Value & jsonConfig,
                                                            std::string{},
                                                            [](const std::string & a, const std::string & b) {
                                                                return a.empty() ? b : a + ", " + b; });
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                     << " kinematic_type \"" << kinematicType << "\" is not valid.  Valid options are: "
-                                     << allOptions << std::endl;
+            this->Logger()->error("Configure: {} kinematic_type \"{}\" is not valid.  Valid options are: {}",
+                                  this->GetName(), kinematicType, allOptions);
             exit(EXIT_FAILURE);
         }
     }
@@ -207,10 +204,8 @@ void mtsIntuitiveResearchKitMTM::ConfigureGC(const Json::Value & armConfig,
 
     const auto fileGC = configPath.Find(jsonGC.asString());
     if (fileGC == "") {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                    << " can't find gravity_compensation file \""
-                                    << jsonGC.asString() << "\" defined in \""
-                                    << filename << "\"" << std::endl;
+        this->Logger()->error("Configure: {} can't find gravity_compensation file \"{}\" defined in \"{}\"",
+                              this->GetName(), jsonGC.asString(), filename);
         exit(EXIT_FAILURE);
     }
 
@@ -221,39 +216,32 @@ void mtsIntuitiveResearchKitMTM::ConfigureGC(const Json::Value & armConfig,
 
         jsonStream.open(fileGC.c_str());
         if (!jsonReader.parse(jsonStream, jsonConfig)) {
-            CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC " << this->GetName()
-                                     << ": failed to parse gravity compensation (GC) configuration file \""
-                                     << fileGC << "\"\n"
-                                     << jsonReader.getFormattedErrorMessages();
+            this->Logger()->error("ConfigureGC {}: failed to parse gravity compensation (GC) configuration file \"{}\"\n{}",
+                                  this->GetName(), fileGC, jsonReader.getFormattedErrorMessages());
             return;
         }
 
-        CMN_LOG_CLASS_INIT_VERBOSE << "ConfigureGC: " << this->GetName()
-                                   << " using file \"" << fileGC << "\"" << std::endl
-                                   << "----> content of gravity compensation (GC) configuration file: " << std::endl
-                                   << jsonConfig << std::endl
-                                   << "<----" << std::endl;
+        this->Logger()->info("ConfigureGC: {} using file \"{}\"\n----> content of gravity compensation (GC) configuration file:\n{}\n<----",
+                             this->GetName(), fileGC, jsonConfig.toStyledString());
 
         if (!jsonConfig.isNull()) {
             auto result = robGravityCompensationMTM::Create(jsonConfig);
             if (!result.Pointer) {
-                CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC " << this->GetName()
-                                         << ": failed to create an instance of robGravityCompensationMTM with \""
-                                         << fileGC << "\" because " << result.ErrorMessage << std::endl;
+                this->Logger()->error("ConfigureGC {}: failed to create an instance of robGravityCompensationMTM with \"{}\" because {}",
+                                      this->GetName(), fileGC, result.ErrorMessage);
                 exit(EXIT_FAILURE);
             }
 
             m_gc = std::unique_ptr<robGravityCompensationMTM>(result.Pointer);
             m_rob_gravity_compensation = m_gc.get();
             if (!result.ErrorMessage.empty()) {
-                CMN_LOG_CLASS_INIT_WARNING << "ConfigureGC " << this->GetName()
-                                           << ": robGravityCompensationMTM created from file \""
-                                           << fileGC << "\" warns " << result.ErrorMessage << std::endl;
+                this->Logger()->warn("ConfigureGC {}: robGravityCompensationMTM created from file \"{}\" warns {}",
+                                     this->GetName(), fileGC, result.ErrorMessage);
             }
         }
     } catch (...) {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC " << this->GetName() << ": make sure the file \""
-                                 << fileGC << "\" is in JSON format" << std::endl;
+        this->Logger()->error("ConfigureGC {}: make sure the file \"{}\" is in JSON format",
+                              this->GetName(), fileGC);
     }
 }
 
@@ -479,8 +467,8 @@ void mtsIntuitiveResearchKitMTM::get_robot_data(void)
     // get gripper based on analog inputs
     mtsExecutionResult executionResult = GripperIO.pot_measured_js(m_gripper_measured_js);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << GetName() << ": get_robot_data: call to pot_measured_js failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("{}: get_robot_data: call to pot_measured_js failed \"{}\"",
+                              GetName(), executionResult);
         return;
     }
     // for timestamp, we assume the value was collected at the same time as other joints

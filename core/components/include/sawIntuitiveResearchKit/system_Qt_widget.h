@@ -29,7 +29,7 @@ namespace dvrk {
     class CISST_EXPORT system_Qt_widget: public QWidget, public mtsComponent
     {
         Q_OBJECT;
-        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION, CMN_LOG_ALLOW_DEFAULT);
+        CMN_DECLARE_SERVICES(CMN_NO_DYNAMIC_CREATION);
 
         friend class console_Qt_widget;
 

@@ -13,11 +13,9 @@ except AttributeError as e:
 
 import cisstCommonPython as cisstCommon
 
-# Set up cisst logging system to print errors, warnings, and verbose (but not debug)
-cisstCommon.cmnLogger.SetMask(cisstCommon.CMN_LOG_ALLOW_VERBOSE)
-cisstCommon.cmnLogger.SetMaskFunction(cisstCommon.CMN_LOG_ALLOW_VERBOSE)
-cisstCommon.cmnLogger.SetMaskDefaultLog(cisstCommon.CMN_LOG_ALLOW_VERBOSE)
-cisstCommon.cmnLogger.AddChannelToStdOut(cisstCommon.CMN_LOG_ALLOW_ERRORS_AND_WARNINGS)
+# Set up cisst logging system to print errors, warnings, and info (but not debug)
+cisstCommon.cmnLog.SetLevel(cisstCommon.cmnLogLevel.info)
+cisstCommon.cmnLog.AddStdOut(cisstCommon.cmnLogLevel.warn)
 
 def log():
    os.system('tail cisstLog.txt')

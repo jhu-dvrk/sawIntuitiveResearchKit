@@ -29,14 +29,14 @@ void dvrk::teleop_PSM_proxy::post_configure(void)
 {
     auto iter = m_system->m_arm_proxies.find(m_config->MTM);
     if (iter == m_system->m_arm_proxies.end()) {
-        CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::post_configure: MTM \""
-                           << m_config->MTM << "\" is not defined in \"arms\"" << std::endl;
+        cmnLog::Logger()->error("teleop_PSM_proxy::post_configure: MTM \"{}\" is not defined in \"arms\"",
+                                m_config->MTM);
         exit(EXIT_FAILURE);
     } else {
         auto arm_proxy = iter->second;
         if (!arm_proxy->m_config->MTM()) {
-            CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::post_configure: MTM \""
-                               << m_config->MTM << "\" type must be some type of MTM" << std::endl;
+            cmnLog::Logger()->error("teleop_PSM_proxy::post_configure: MTM \"{}\" type must be some type of MTM",
+                                    m_config->MTM);
             exit(EXIT_FAILURE);
         }
         m_MTM_component_name = arm_proxy->m_arm_component_name;
@@ -44,14 +44,14 @@ void dvrk::teleop_PSM_proxy::post_configure(void)
     }
     iter = m_system->m_arm_proxies.find(m_config->PSM);
     if (iter == m_system->m_arm_proxies.end()) {
-        CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::post_configure: PSM \""
-                           << m_config->PSM << "\" is not defined in \"arms\"" << std::endl;
+        cmnLog::Logger()->error("teleop_PSM_proxy::post_configure: PSM \"{}\" is not defined in \"arms\"",
+                                m_config->PSM);
         exit(EXIT_FAILURE);
     } else {
         auto arm_proxy = iter->second;
         if (!arm_proxy->m_config->PSM()) {
-            CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::post_configure: PSM \""
-                               << m_config->PSM << "\" type must be some type of PSM" << std::endl;
+            cmnLog::Logger()->error("teleop_PSM_proxy::post_configure: PSM \"{}\" type must be some type of PSM",
+                                    m_config->PSM);
             exit(EXIT_FAILURE);
         }
         m_PSM_component_name = arm_proxy->m_arm_component_name;
@@ -82,15 +82,13 @@ void dvrk::teleop_PSM_proxy::create_teleop(void)
                 if (teleop) {
                     teleop->Configure(m_config->configure_parameter);
                 } else {
-                    CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::create_teleop: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsTeleOperationPSM."
-                                       << std::endl;
+                    cmnLog::Logger()->error("teleop_PSM_proxy::create_teleop: component \"{}\" doesn't seem to be derived from mtsTeleOperationPSM.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "teleop_PSM_proxy::create_teleop: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("teleop_PSM_proxy::create_teleop: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }

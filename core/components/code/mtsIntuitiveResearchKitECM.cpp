@@ -79,27 +79,22 @@ std::unique_ptr<GravityCompensationECM> GravityCompensationECM::configure(
     Json::Value json_config;
 
     if (!json_reader.parse(json_stream, json_config)) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationECM"
-                           << ": failed to parse configuration file \""
-                           << physical_dh_file << "\"\n"
-                           << json_reader.getFormattedErrorMessages();
+        cmnLog::Logger()->error("Configure GravityCompensationECM: failed to parse configuration file \"{}\"\n{}",
+                                physical_dh_file, json_reader.getFormattedErrorMessages());
         return nullptr;
     }
 
     const Json::Value json_dh = json_config["DH"];
     if (json_dh.isNull() || !json_dh.isObject()) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationECM"
-                           << ": failed to load find DH parameters in \""
-                           << physical_dh_file << "\"\n";
+        cmnLog::Logger()->error("Configure GravityCompensationECM: failed to load find DH parameters in \"{}\"",
+                                physical_dh_file);
         return nullptr;
     }
 
     const auto kdl_chain = loadKDLChain(json_dh);
     if (!kdl_chain.has_value()) {
-        CMN_LOG_INIT_ERROR
-            << "Configure GravityCompensationECM"
-            << ": failed to load kinematics parameters from file \""
-            << physical_dh_file << "\"\n";
+        cmnLog::Logger()->error("Configure GravityCompensationECM: failed to load kinematics parameters from file \"{}\"",
+                                physical_dh_file);
         return nullptr;
     }
 
@@ -107,9 +102,8 @@ std::unique_ptr<GravityCompensationECM> GravityCompensationECM::configure(
     // to put the variable endoscope/camera mass
     const int num_links = kdl_chain->getNrOfSegments();
     if (num_links != 6 && num_links != 4) {
-        CMN_LOG_INIT_ERROR << "Configure GravityCompensationECM"
-                           << ": does not match Classic or Si number of links, "
-                           << physical_dh_file << "\"\n";
+        cmnLog::Logger()->error("Configure GravityCompensationECM: does not match Classic or Si number of links, {}\"",
+                                physical_dh_file);
         return nullptr;
     }
 
@@ -234,9 +228,8 @@ void mtsIntuitiveResearchKitECM::PostConfigure(const Json::Value & jsonConfig,
         std::string endoscope = jsonEndoscope.asString();
         set_endoscope_type(endoscope);
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure " << this->GetName()
-                                 << ": \"endoscope\" must be defined (from file \""
-                                 << filename << "\")" << std::endl;
+        this->Logger()->error("Configure {}: \"endoscope\" must be defined (from file \"{}\")",
+                              this->GetName(), filename);
         exit(EXIT_FAILURE);
     }
 
@@ -251,11 +244,10 @@ void mtsIntuitiveResearchKitECM::PostConfigure(const Json::Value & jsonConfig,
         } else {
             m_mounting_pitch = -70.0 * cmnPI_180;
         }
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName() << std::endl
-                                 << "\"mounting_pitch\" was not defined in \"" << filename << "\"" << std::endl
-                                 << "If your ECM is mounted on the SUJ you should add it using: " << std::endl
-                                 << " \"mounting_pitch\": " << std::to_string(m_mounting_pitch)
-                                 << " // " << std::to_string(m_mounting_pitch * cmn180_PI) << " degrees" << std::endl;
+        this->Logger()->error("Configure: {}\n\"mounting_pitch\" was not defined in \"{}\"\n"
+                              "If your ECM is mounted on the SUJ you should add it using:\n"
+                              " \"mounting_pitch\": {} // {} degrees",
+                              this->GetName(), filename, m_mounting_pitch, m_mounting_pitch * cmn180_PI);
         exit(EXIT_FAILURE);
     }
 }
@@ -269,21 +261,20 @@ void mtsIntuitiveResearchKitECM::ConfigureGC(const Json::Value & jsonConfig,
     if (!jsonPhysicalDH.isNull()) {
         physical_dh_name = jsonPhysicalDH.asString();
     } else if (m_generation == dvrk::generation::Si) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure" << GetName() << ": no GC kinematics specified, using default for ECM Si" << std::endl;
+        this->Logger()->info("Configure{}: no GC kinematics specified, using default for ECM Si", GetName());
         physical_dh_name = "kinematic/ECM_Si_physical.json";
     } else if (m_generation == dvrk::generation::Classic) {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure" << GetName() << ": no GC kinematics specified, using default for ECM Classic" << std::endl;
+        this->Logger()->info("Configure{}: no GC kinematics specified, using default for ECM Classic", GetName());
         physical_dh_name = "kinematic/ECM.json";
     } else {
-        CMN_LOG_CLASS_INIT_VERBOSE << "Configure" << GetName() << ": no GC kinematics specified, so gravity compensation is not available" << std::endl;
+        this->Logger()->info("Configure{}: no GC kinematics specified, so gravity compensation is not available", GetName());
         return;
     }
 
     const auto physical_dh = configPath.Find(physical_dh_name);
     if (physical_dh == "") {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: " << this->GetName()
-                                 << " using file \"" << filename << "\", can't find GC kinematics file \""
-                                 << physical_dh << "\"" << std::endl;
+        this->Logger()->error("Configure: {} using file \"{}\", can't find GC kinematics file \"{}\"",
+                              this->GetName(), filename, physical_dh);
         exit(EXIT_FAILURE);
     }
 
@@ -291,7 +282,7 @@ void mtsIntuitiveResearchKitECM::ConfigureGC(const Json::Value & jsonConfig,
     if (m_gc) {
         m_rob_gravity_compensation = m_gc.get();
     } else {
-        CMN_LOG_CLASS_INIT_ERROR << "ConfigureGC: failed to configure using GC kinematics file \"" << physical_dh << "\"";
+        this->Logger()->error("ConfigureGC: failed to configure using GC kinematics file \"{}\"", physical_dh);
         exit(EXIT_FAILURE);
     }
 }

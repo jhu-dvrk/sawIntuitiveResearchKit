@@ -394,18 +394,13 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
     Json::Value jsonConfig;
     Json::Reader jsonReader;
     if (!jsonReader.parse(jsonStream, jsonConfig)) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure "<< this->GetName()
-                                 << ": failed to parse configuration file \""
-                                 << filename << "\"\n"
-                                 << jsonReader.getFormattedErrorMessages();
+        this->Logger()->error("Configure {}: failed to parse configuration file \"{}\"\n{}",
+                              this->GetName(), filename, jsonReader.getFormattedErrorMessages());
         exit(EXIT_FAILURE);
     }
 
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << this->GetName()
-                               << " using file \"" << filename << "\"" << std::endl
-                               << "----> content of configuration file: " << std::endl
-                               << jsonConfig << std::endl
-                               << "<----" << std::endl;
+    this->Logger()->info("Configure: {} using file \"{}\"\n----> content of configuration file:\n{}\n<----",
+                         this->GetName(), filename, jsonConfig.toStyledString());
 
     // base component configuration
     mtsComponent::ConfigureJSON(jsonConfig);
@@ -416,7 +411,7 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
     const Json::Value jsonReferenceArm = jsonConfig["reference_arm"];
     if (!jsonReferenceArm.isNull()) {
         reference_sarm_name = jsonReferenceArm.asString();
-        CMN_LOG_CLASS_INIT_WARNING << "Configure: \"reference_arm\" is user defined.  This should only happen if you are using a PSM to hold a camera.  Most users shouldn't define \"reference_arm\".  If undefined, all arm cartesian positions will be defined with respect to the ECM" << std::endl;
+        this->Logger()->warn("Configure: \"reference_arm\" is user defined.  This should only happen if you are using a PSM to hold a camera.  Most users shouldn't define \"reference_arm\".  If undefined, all arm cartesian positions will be defined with respect to the ECM");
     }
 
     if (m_simulation_mode != prmSimulationType::KINEMATIC) {
@@ -425,7 +420,7 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
     // find all arms, there should be 4 of them
     const Json::Value jsonArms = jsonConfig["arms"];
     if (jsonArms.size() != 4) {
-        CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to find 4 SUJ arms" << std::endl;
+        this->Logger()->error("Configure: failed to find 4 SUJ arms");
         exit(EXIT_FAILURE);
     }
 
@@ -434,9 +429,8 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
         Json::Value jsonArm = jsonArms[index];
         std::string name = jsonArm["name"].asString();
         if (!((name == "ECM") || (name == "PSM1") || (name == "PSM2") || (name == "PSM3"))) {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: incorrect arm name for SUJ \""
-                                     << name << "\", must be one of \"PSM1\", \"PSM2\", \"PSM3\" or \"ECM\""
-                                     << std::endl;
+            this->Logger()->error("Configure: incorrect arm name for SUJ \"{}\", must be one of \"PSM1\", \"PSM2\", \"PSM3\" or \"ECM\"",
+                                  name);
             exit(EXIT_FAILURE);
         }
 
@@ -473,9 +467,8 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
             requiredInterface->AddEventHandlerWrite(&mtsIntuitiveResearchKitSUJSiArmData::clutch_callback, m_sarms[index].get(),
                                                     "Button");
         } else {
-            CMN_LOG_CLASS_INIT_ERROR << "Configure: can't add required interface \"" << itf
-                                     << "\" for SUJ \"" << name << "\" clutch button"
-                                     << std::endl;
+            this->Logger()->error("Configure: can't add required interface \"{}\" for SUJ \"{}\" clutch button",
+                                  itf, name);
             exit(EXIT_FAILURE);
         }
 
@@ -493,11 +486,8 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
                     sarm->m_measured_js.SetValid(true);
                     sarm->m_need_update_forward_kinemactics = true;
                 } else {
-                    CMN_LOG_CLASS_INIT_ERROR << "Configure: failed to load \"position-simulated\" for \""
-                                             << name << "\", expected vector size is "
-                                             << nb_joints << " but vector in configuration file has "
-                                             << position.size() << " element(s)"
-                                             << std::endl;
+                    this->Logger()->error("Configure: failed to load \"position-simulated\" for \"{}\", expected vector size is {} but vector in configuration file has {} element(s)",
+                                          name, nb_joints, position.size());
                     exit(EXIT_FAILURE);
                 }
             }
@@ -512,25 +502,22 @@ void mtsIntuitiveResearchKitSUJSi::Configure(const std::string & filename)
             // look for DH
             const auto kdl_chain = loadKDLChain(jsonDH);
             if (!kdl_chain.has_value()) {
-                CMN_LOG_CLASS_INIT_ERROR << "Configure " << name
-                                   << ": failed to load kinematics parameters from file \""
-                                   << filename << "\"\n";
+                this->Logger()->error("Configure {}: failed to load kinematics parameters from file \"{}\"",
+                                      name, filename);
                 exit(EXIT_FAILURE);
             }
 
             const auto joint_config = loadJointConfig(jsonDH);
             if (!joint_config.has_value()) {
-                CMN_LOG_CLASS_INIT_ERROR << "Configure " << name
-                                         << ": failed to load joint configuration parameters from file \""
-                                         << filename << std::endl;
+                this->Logger()->error("Configure {}: failed to load joint configuration parameters from file \"{}\"",
+                                      name, filename);
                 exit(EXIT_FAILURE);
             }
 
             sarm->m_manipulator = std::make_unique<robManipulatorGeneric>(*joint_config, *kdl_chain);
             if (kdl_chain->getNrOfJoints() != nb_joints) {
-                CMN_LOG_CLASS_INIT_ERROR << "Configure: incorrect kinematic chain length for \""
-                                         << name << "\", expected " << nb_joints
-                                         << " active joints but found " << kdl_chain->getNrOfJoints() << std::endl;
+                this->Logger()->error("Configure: incorrect kinematic chain length for \"{}\", expected {} active joints but found {}",
+                                      name, nb_joints, kdl_chain->getNrOfJoints());
                 exit(EXIT_FAILURE);
 
             }
@@ -668,17 +655,15 @@ void mtsIntuitiveResearchKitSUJSi::get_robot_data(void)
                         // send messages if this is new
                         if (sarm->m_pots_agree) {
                             dispatch_warning(sarm->m_name + " primary and secondary potentiometers don't seem to agree");
-                            CMN_LOG_CLASS_RUN_WARNING << "get_robot_data, error: " << std::endl
-                                                      << " - " << this->GetName() << ": " << sarm->m_name << std::endl
-                                                      << " - primary:   " << sarm->m_positions[0] << std::endl
-                                                      << " - secondary: " << sarm->m_positions[1] << std::endl;
+                            this->Logger()->warn("get_robot_data, error:\n - {}: {}\n - primary:   {}\n - secondary: {}",
+                                                 this->GetName(), sarm->m_name, sarm->m_positions[0], sarm->m_positions[1]);
                             sarm->m_pots_agree = false;
                         }
                     } else {
                         if (!sarm->m_pots_agree) {
                             dispatch_status(sarm->m_name + " primary and secondary potentiometers agree");
-                            CMN_LOG_CLASS_RUN_VERBOSE << "get_robot_data recovery" << std::endl
-                                                      << " - " << this->GetName() << ": " << sarm->m_name << std::endl;
+                            this->Logger()->info("get_robot_data recovery\n - {}: {}",
+                                                 this->GetName(), sarm->m_name);
                             sarm->m_pots_agree = true;
                         }
                     }
@@ -849,11 +834,11 @@ void mtsIntuitiveResearchKitSUJSi::state_command(const std::string & command)
                 return;
             }
             if (command == "pause") {
-                std::cerr << CMN_LOG_DETAILS << " not implemented yet" << std::endl;
+                this->Logger()->error("not implemented yet");
                 return;
             }
             if (command == "resume") {
-                std::cerr << CMN_LOG_DETAILS << " not implemented yet" << std::endl;
+                this->Logger()->error("not implemented yet");
                 return;
             }
         } else {

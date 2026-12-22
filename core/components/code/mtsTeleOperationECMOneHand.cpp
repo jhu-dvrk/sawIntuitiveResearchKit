@@ -93,16 +93,16 @@ void mtsTeleOperationECMOneHand::RunAllStates(void)
     // get MTM Cartesian position/velocity
     executionResult = mMTM.measured_cp(mMTM.m_measured_cp);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTM.measured_cp failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to MTM.measured_cp failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get cartesian position from MTM");
         mTeleopState.SetDesiredState("DISABLED");
     }
     if (m_mtm_measured_cv_available) {
         executionResult = mMTM.measured_cv(mMTM.m_measured_cv);
         if (!executionResult.IsOK()) {
-            CMN_LOG_CLASS_RUN_ERROR << "Run: call to MTM.measured_cv failed \""
-                                    << executionResult << "\"" << std::endl;
+            this->Logger()->error("Run: call to MTM.measured_cv failed \"{}\"",
+                                  executionResult);
             mInterface->SendError(this->GetName() + ": unable to get cartesian velocity from MTM");
             mTeleopState.SetDesiredState("DISABLED");
         }
@@ -111,8 +111,8 @@ void mtsTeleOperationECMOneHand::RunAllStates(void)
     // get ECM joint state
     executionResult = mECM_OneHand.setpoint_js(mECM_OneHand.m_setpoint_js);
     if (!executionResult.IsOK()) {
-        CMN_LOG_CLASS_RUN_ERROR << "Run: call to ECM.setpoint_js failed \""
-                                << executionResult << "\"" << std::endl;
+        this->Logger()->error("Run: call to ECM.setpoint_js failed \"{}\"",
+                              executionResult);
         mInterface->SendError(this->GetName() + ": unable to get joint state from ECM");
         mTeleopState.SetDesiredState("DISABLED");
     }

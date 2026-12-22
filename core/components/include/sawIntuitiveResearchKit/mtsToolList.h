@@ -8,7 +8,7 @@
 #define _mtsToolList_h
 
 #include <cisstCommon/cmnGenericObject.h>
-#include <cisstCommon/cmnLogger.h>
+#include <cisstCommon/cmnLog.h>
 #include <cisstCommon/cmnSearchPath.h>
 
 #include <sawIntuitiveResearchKit/mtsIntuitiveResearchKitToolTypes.h>
@@ -20,7 +20,7 @@ class CISST_EXPORT mtsToolList
 {
  public:
     inline mtsToolList(const cmnGenericObject & owner):
-        OwnerServices(owner.Services())
+        m_logger(owner.Logger())
     {}
 
     inline ~mtsToolList() {}
@@ -51,15 +51,7 @@ class CISST_EXPORT mtsToolList
  protected:
 
     // for logs
-    const cmnClassServicesBase * OwnerServices;
-
-    inline const cmnClassServicesBase * Services(void) const {
-        return this->OwnerServices;
-    }
-
-    inline cmnLogger::StreamBufType * GetLogMultiplexer(void) const {
-        return cmnLogger::GetMultiplexer();
-    }
+    std::shared_ptr<spdlog::logger> m_logger;
 
     // actual list of tools by index
     std::vector<mtsIntuitiveResearchKitToolDescription *> mTools;

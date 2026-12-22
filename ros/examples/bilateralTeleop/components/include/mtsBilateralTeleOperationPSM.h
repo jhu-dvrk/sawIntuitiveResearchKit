@@ -20,7 +20,7 @@
 
 class CISST_EXPORT mtsBilateralTeleOperationPSM: public mtsTeleOperationPSM
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsBilateralTeleOperationPSM(const std::string & componentName, const double periodInSeconds);

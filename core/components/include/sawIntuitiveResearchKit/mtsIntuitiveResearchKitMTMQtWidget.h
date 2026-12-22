@@ -15,7 +15,7 @@ class QLineEdit;
 class CISST_EXPORT mtsIntuitiveResearchKitMTMQtWidget: public mtsIntuitiveResearchKitArmQtWidget
 {
     Q_OBJECT;
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     mtsIntuitiveResearchKitMTMQtWidget(const std::string & componentName, double periodInSeconds = 50.0 * cmn_ms);

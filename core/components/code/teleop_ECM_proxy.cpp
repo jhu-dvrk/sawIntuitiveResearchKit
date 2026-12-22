@@ -31,14 +31,14 @@ void dvrk::teleop_ECM_proxy::post_configure(void)
     // check that ECM has been defined and has correct type
     auto iter = m_system->m_arm_proxies.find(m_config->ECM);
     if (iter == m_system->m_arm_proxies.end()) {
-        CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: ECM \""
-                           << m_config->ECM << "\" is not defined in \"arms\"" << std::endl;
+        cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: ECM \"{}\" is not defined in \"arms\"",
+                                m_config->ECM);
         exit(EXIT_FAILURE);
     } else {
         auto arm_proxy = iter->second;
         if (!arm_proxy->m_config->ECM()) {
-            CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: ECM \""
-                               << m_config->ECM << "\" type must be some type of ECM" << std::endl;
+            cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: ECM \"{}\" type must be some type of ECM",
+                                    m_config->ECM);
             exit(EXIT_FAILURE);
         }
         m_ECM_component_name = arm_proxy->m_arm_component_name;
@@ -56,14 +56,14 @@ void dvrk::teleop_ECM_proxy::post_configure(void)
         }
         iter = m_system->m_arm_proxies.find(mtm);
         if (iter == m_system->m_arm_proxies.end()) {
-            CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTM \""
-                               << mtm << "\" is not defined in \"arms\"" << std::endl;
+            cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTM \"{}\" is not defined in \"arms\"",
+                                    mtm);
             exit(EXIT_FAILURE);
         } else {
             auto arm_proxy = iter->second;
             if (!arm_proxy->m_config->MTM()) {
-                CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTM \""
-                                   << mtm << "\" type must be some type of MTM" << std::endl;
+                cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTM \"{}\" type must be some type of MTM",
+                                        mtm);
                 exit(EXIT_FAILURE);
             }
             m_MTM_component_name = arm_proxy->m_arm_component_name;
@@ -75,14 +75,14 @@ void dvrk::teleop_ECM_proxy::post_configure(void)
         // MTML
         iter = m_system->m_arm_proxies.find(m_config->MTML);
         if (iter == m_system->m_arm_proxies.end()) {
-            CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTML \""
-                               << m_config->MTML << "\" is not defined in \"arms\"" << std::endl;
+            cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTML \"{}\" is not defined in \"arms\"",
+                                    m_config->MTML);
             exit(EXIT_FAILURE);
         } else {
             auto arm_proxy = iter->second;
             if (!arm_proxy->m_config->MTM()) {
-                CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTML \""
-                                   << m_config->MTML << "\" type must be some type of MTM" << std::endl;
+                cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTML \"{}\" type must be some type of MTM",
+                                        m_config->MTML);
                 exit(EXIT_FAILURE);
             }
             m_MTML_component_name = arm_proxy->m_arm_component_name;
@@ -91,14 +91,14 @@ void dvrk::teleop_ECM_proxy::post_configure(void)
         // MTMR
         iter = m_system->m_arm_proxies.find(m_config->MTMR);
         if (iter == m_system->m_arm_proxies.end()) {
-            CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTMR \""
-                               << m_config->MTMR << "\" is not defined in \"arms\"" << std::endl;
+            cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTMR \"{}\" is not defined in \"arms\"",
+                                    m_config->MTMR);
             exit(EXIT_FAILURE);
         } else {
             auto arm_proxy = iter->second;
             if (!arm_proxy->m_config->MTM()) {
-                CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTMR \""
-                                   << m_config->MTMR << "\" type must be some type of MTM" << std::endl;
+                cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTMR \"{}\" type must be some type of MTM",
+                                        m_config->MTMR);
                 exit(EXIT_FAILURE);
             }
             m_MTMR_component_name = arm_proxy->m_arm_component_name;
@@ -108,7 +108,7 @@ void dvrk::teleop_ECM_proxy::post_configure(void)
         // make sure both MTMs are different
         if ((m_MTML_component_name == m_MTMR_component_name)
             && (m_MTML_interface_name == m_MTMR_interface_name)) {
-            CMN_LOG_INIT_ERROR << "teleop_ECM_proxy::post_configure: MTMs must be different" << std::endl;
+            cmnLog::Logger()->error("teleop_ECM_proxy::post_configure: MTMs must be different");
             exit(EXIT_FAILURE);
         }
 
@@ -149,15 +149,13 @@ void dvrk::teleop_ECM_proxy::create_teleop(void)
                 if (teleop) {
                     teleop->Configure(m_config->configure_parameter);
                 } else {
-                    CMN_LOG_INIT_ERROR << "teleop_ECM_proxy_t::create_teleop: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsTeleOperationECMTwoHands."
-                                       << std::endl;
+                    cmnLog::Logger()->error("teleop_ECM_proxy_t::create_teleop: component \"{}\" doesn't seem to be derived from mtsTeleOperationECMTwoHands.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "teleop_ECM_proxy_t::create_teleop: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("teleop_ECM_proxy_t::create_teleop: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }
@@ -171,15 +169,13 @@ void dvrk::teleop_ECM_proxy::create_teleop(void)
                 if (teleop) {
                     teleop->Configure(m_config->configure_parameter);
                 } else {
-                    CMN_LOG_INIT_ERROR << "teleop_ECM_proxy_t::create_teleop: component \""
-                                       << m_name << "\" doesn't seem to be derived from mtsTeleOperationECMOneHand."
-                                       << std::endl;
+                    cmnLog::Logger()->error("teleop_ECM_proxy_t::create_teleop: component \"{}\" doesn't seem to be derived from mtsTeleOperationECMOneHand.",
+                                            m_name);
                     exit(EXIT_FAILURE);
                 }
             } else {
-                CMN_LOG_INIT_ERROR << "teleop_ECM_proxy_t::create_teleop: component \""
-                                   << m_name << "\" not found."
-                                   << std::endl;
+                cmnLog::Logger()->error("teleop_ECM_proxy_t::create_teleop: component \"{}\" not found.",
+                                        m_name);
                 exit(EXIT_FAILURE);
             }
         }

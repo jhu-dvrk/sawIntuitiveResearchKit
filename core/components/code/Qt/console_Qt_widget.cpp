@@ -93,13 +93,13 @@ dvrk::console_Qt_widget::console_Qt_widget(const std::string & _component_name,
 
 void dvrk::console_Qt_widget::Configure(const std::string & filename)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Configure: " << filename << std::endl;
+    this->Logger()->info("Configure: {}", filename);
 }
 
 
 void dvrk::console_Qt_widget::Startup(void)
 {
-    CMN_LOG_CLASS_INIT_VERBOSE << "Startup" << std::endl;
+    this->Logger()->info("Startup");
     if (!parent()) {
         show();
     }
@@ -109,7 +109,7 @@ void dvrk::console_Qt_widget::Startup(void)
 void dvrk::console_Qt_widget::Cleanup(void)
 {
     this->hide();
-    CMN_LOG_CLASS_INIT_VERBOSE << "Cleanup" << std::endl;
+    this->Logger()->info("Cleanup");
 }
 
 

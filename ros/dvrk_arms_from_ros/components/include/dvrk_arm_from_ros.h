@@ -11,7 +11,7 @@
 
 class dvrk_arm_from_ros: public mts_ros_crtk_bridge_required
 {
-    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG, CMN_LOG_ALLOW_DEFAULT);
+    CMN_DECLARE_SERVICES(CMN_DYNAMIC_CREATION_ONEARG);
 
 public:
     typedef mtsROSBridge BaseType;

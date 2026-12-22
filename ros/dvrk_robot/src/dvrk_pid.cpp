@@ -30,12 +30,10 @@ int main(int argc, char ** argv)
     const double periodIOPID = mtsIntuitiveResearchKit::IOPeriod;
 
     // log configuration
-    cmnLogger::SetMask(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskDefaultLog(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskFunction(CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClass("mtsPID", CMN_LOG_ALLOW_ALL);
-    cmnLogger::SetMaskClassMatching("mtsIntuitiveResearchKit", CMN_LOG_ALLOW_ALL);
-    cmnLogger::AddChannel(std::cerr, CMN_LOG_ALLOW_ERRORS_AND_WARNINGS);
+    cmnLog::SetLevel(spdlog::level::trace);
+    cmnLog::SetLoggerLevel("mtsPID", spdlog::level::trace);
+    cmnLog::SetLoggerLevelMatching("mtsIntuitiveResearchKit", spdlog::level::trace);
+    cmnLog::AddStdErr(spdlog::level::warn);
 
     // create ROS node handle
     cisst_ral::ral ral(argc, argv, "dvrk");
@@ -181,7 +179,7 @@ int main(int argc, char ** argv)
     componentManager->Cleanup();
 
     // stop all logs
-    cmnLogger::Kill();
+    cmnLog::Shutdown();
 
     // stop ROS node
     cisst_ral::shutdown();
