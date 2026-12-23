@@ -17,6 +17,7 @@
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QDoubleSpinBox>
+#include <QTimerEvent>
 
 // cisst
 #include <cisstMultiTask/mtsInterfaceRequired.h>
@@ -67,7 +68,8 @@ void mtsIntuitiveResearchKitArmQtWidget::Configure(const std::string &filename)
 void mtsIntuitiveResearchKitArmQtWidget::Startup(void)
 {
     setupUi();
-    startTimer(TimerPeriodInMilliseconds); // ms
+    DisplayTimerId = startTimer(TimerPeriodInMilliseconds); // ms
+    PlotTimerId = startTimer(PlotSamplePeriodInMilliseconds, Qt::PreciseTimer);
     if (!LogEnabled) {
         QMMessage->hide();
     }
@@ -94,7 +96,7 @@ void mtsIntuitiveResearchKitArmQtWidget::closeEvent(QCloseEvent * event)
     }
 }
 
-void mtsIntuitiveResearchKitArmQtWidget::timerEvent(QTimerEvent * CMN_UNUSED(event))
+void mtsIntuitiveResearchKitArmQtWidget::timerEvent(QTimerEvent * event)
 {
     // make sure we should update the display
     if (this->isHidden()) {
@@ -102,6 +104,16 @@ void mtsIntuitiveResearchKitArmQtWidget::timerEvent(QTimerEvent * CMN_UNUSED(eve
     }
 
     mtsExecutionResult executionResult;
+
+    // plots are sampled faster than the display is refreshed
+    if (event->timerId() == PlotTimerId) {
+        executionResult = Arm.measured_cf_body(Wrench);
+        if (executionResult && Wrench.Valid()) {
+            QFTWidget->addPlotSample(Wrench.F(), Wrench.T(), Wrench.Timestamp());
+        }
+        this->timerPlotDerived();
+        return;
+    }
 
     executionResult = Arm.measured_js(StateJoint);
     if (executionResult) {

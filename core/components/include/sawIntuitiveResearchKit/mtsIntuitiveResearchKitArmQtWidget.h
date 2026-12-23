@@ -63,6 +63,9 @@ private:
     //! setup GUI
     void setupUi(void);
     int TimerPeriodInMilliseconds;
+    static constexpr int PlotSamplePeriodInMilliseconds = 10;
+    int DisplayTimerId = 0;
+    int PlotTimerId = 0;
 
 protected:
     struct ArmStruct {
@@ -83,6 +86,8 @@ protected:
     mtsInterfaceRequired * InterfaceRequired;
     inline virtual void setupUiDerived(void) {};
     inline virtual void timerEventDerived(void) {};
+    //! called every PlotSamplePeriodInMilliseconds to feed plots
+    inline virtual void timerPlotDerived(void) {};
     virtual void SetDirectControl(const bool direct);
 
     bool DirectControl;

@@ -44,6 +44,9 @@ void mtsIntuitiveResearchKitPSMQtWidget::setupUiDerived(void)
     const QColor textColor = palette().color(QPalette::Text);
 
     QVP2DJaw = new EigenQt::Plot2DWidget();
+    // One minute of history at 100 Hz, showing the latest ten seconds.
+    QVP2DJaw->setHistoryDuration(60.0, 100.0);
+    QVP2DJaw->setLiveWindowDuration(10.0);
     QVP2DJaw->setBackgroundColor(Eigen::Vector3d(baseColor.redF(), baseColor.greenF(), baseColor.blueF()));
     QVP2DJaw->resize(QVP2DJaw->sizeHint());
     QVP2DJaw->setSizePolicy(QSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding));
@@ -161,14 +164,21 @@ void mtsIntuitiveResearchKitPSMQtWidget::timerEventDerived(void)
         QLEJawVelocity->setText("");
     }
     if (m_jaw_measured_js.Effort().size() > 0) {
-        m_signal_jaw->appendPoint(Eigen::Vector2d(m_jaw_measured_js.Timestamp(),
-                                             -(cmn180_PI) * m_jaw_measured_js.Effort()[0]));
-        m_signal_jaw_zero->appendPoint(Eigen::Vector2d(m_jaw_measured_js.Timestamp(), 0.0));
         QVP2DJaw->update();
         text.setNum(m_jaw_measured_js.Effort()[0], 'f', 3);
         QLEJawEffort->setText(text);
     } else {
         QLEJawEffort->setText("");
+    }
+}
+
+void mtsIntuitiveResearchKitPSMQtWidget::timerPlotDerived(void)
+{
+    Jaw.measured_js(m_jaw_measured_js);
+    if (m_jaw_measured_js.Effort().size() > 0) {
+        m_signal_jaw->appendPoint(Eigen::Vector2d(m_jaw_measured_js.Timestamp(),
+                                                  -(cmn180_PI) * m_jaw_measured_js.Effort()[0]));
+        m_signal_jaw_zero->appendPoint(Eigen::Vector2d(m_jaw_measured_js.Timestamp(), 0.0));
     }
 }
 

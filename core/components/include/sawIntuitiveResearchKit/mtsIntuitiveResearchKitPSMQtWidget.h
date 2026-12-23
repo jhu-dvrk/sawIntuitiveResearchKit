@@ -24,6 +24,7 @@ public:
 protected:
     void setupUiDerived(void) override;
     void timerEventDerived(void) override;
+    void timerPlotDerived(void) override;
     void SetDirectControl(const bool direct) override;
 
 signals:
